@@ -106,6 +106,23 @@ body {
   'settings.quickTagsPlaceholder': '★, ⭐, 💎',
   'settings.enableQuickStar': 'Enable quick star adding',
   'settings.enableVimiumHint': 'Show tag icons automatically when Vimium / Vimium C hints are active',
+  'settings.noteDefaultTag': 'Auto-added tag when saving a note without tags',
+  'settings.hotkeyXiaohongshuProfile': 'Shortcut to tag Xiaohongshu user profile (e.g. Option+1)',
+  'settings.hotkeyXProfile': 'Shortcut to tag X (Twitter) user profile (e.g. Option+2)',
+  'settings.hotkeyNoteDrawer': 'Shortcut to toggle bottom notes drawer (e.g. Option+0)',
+  'prompt.noteLabel': 'Note',
+  'prompt.notePlaceholder': 'Optional note | Enter: newline · ⌘/Ctrl+Enter: save · Shift+Tab: back to tags · Esc: cancel',
+  'prompt.tagsShortcutHint': 'Tab: jump to note · Enter: confirm',
+  'prompt.sourceLabel': 'Source',
+  'prompt.sourceUpdate': 'Use current page',
+  'prompt.sourceUpdated': 'Updated to current page',
+  'note.drawerButton': 'Notes on page',
+  'note.drawerTitle': 'Notes on this page',
+  'note.edit': 'Edit',
+  'note.source': 'Source',
+  'note.updatedAt': 'Updated',
+  'note.occurrences': '{count} places',
+  'note.close': 'Close',
 }
 
 export default messages

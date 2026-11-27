@@ -8,6 +8,9 @@ export type UserTagMeta = {
   title?: string
   type?: string
   description?: string
+  note?: string
+  sourceUrl?: string
+  sourceTitle?: string
 }
 
 export type RecentTag = {

@@ -39,6 +39,13 @@ import {
 } from './content-utils'
 import { getAvailableLocales, i, resetI18n } from './messages'
 import { clearTagManagerCache } from './modules/advanced-tag-manager'
+import { registerCustomHotkeys } from './modules/custom-hotkeys'
+import {
+  createNoteBadgeElement,
+  resetPageNoteIndices,
+  scheduleRefreshPageNotesSummary,
+} from './modules/custom-note-ui'
+import { DEFAULT_NOTE_TAG } from './modules/custom-prompt-flow'
 import { registerDebuggingHotkey } from './modules/debugging'
 import { clearDomReferences } from './modules/dom-reference-manager'
 import { outputData } from './modules/export-import'
@@ -396,6 +403,36 @@ const getSettingsTable = (): SettingsTable => {
       group: groupNumber,
     },
 
+    noteDefaultTag: {
+      title: i('settings.noteDefaultTag'),
+      defaultValue: DEFAULT_NOTE_TAG,
+      placeholder: DEFAULT_NOTE_TAG,
+      type: 'input',
+      group: ++groupNumber,
+    },
+
+    hotkeyXiaohongshuProfile: {
+      title: i('settings.hotkeyXiaohongshuProfile'),
+      defaultValue: 'Option+1',
+      placeholder: 'Option+1',
+      type: 'input',
+      group: ++groupNumber,
+    },
+    hotkeyXProfile: {
+      title: i('settings.hotkeyXProfile'),
+      defaultValue: 'Option+2',
+      placeholder: 'Option+2',
+      type: 'input',
+      group: groupNumber,
+    },
+    hotkeyNoteDrawer: {
+      title: i('settings.hotkeyNoteDrawer'),
+      defaultValue: 'Option+0',
+      placeholder: 'Option+0',
+      type: 'input',
+      group: groupNumber,
+    },
+
     openTagsPage: {
       title: i('settings.openTagsPage'),
       type: 'externalLink',
@@ -738,7 +775,8 @@ function appendTagsToPage(
   element: HTMLElement,
   key: string,
   tags: string[],
-  meta: UserTagMeta | undefined
+  meta: UserTagMeta | undefined,
+  note = ''
 ) {
   let utagsId = element.dataset.utags_id
   if (!utagsId) {
@@ -749,11 +787,13 @@ function appendTagsToPage(
   ensureUtagsMouseoverHandler(element)
 
   const existingUtagsUl = getUtagsUl(element)
+  const trimmedNote = note.trim()
 
   if (existingUtagsUl) {
     if (
       hasClass(existingUtagsUl, 'utags_ul') &&
       element.dataset.utags === tags.join(',') &&
+      (existingUtagsUl.dataset.utags_note || '') === trimmedNote &&
       key === getAttribute(existingUtagsUl, 'data-utags_key')
     ) {
       if (!existingUtagsUl.isConnected) {
@@ -774,8 +814,12 @@ function appendTagsToPage(
   // For example: https://www.zhipin.com/
   const tagName = element.dataset.utags_ul_type === 'ol' ? 'ol' : 'ul'
   const utagsUl = createElement(tagName, {
-    class: tags.length === 0 ? 'utags_ul utags_ul_0' : 'utags_ul utags_ul_1',
+    class:
+      tags.length === 0 && !trimmedNote
+        ? 'utags_ul utags_ul_0'
+        : 'utags_ul utags_ul_1',
     'data-utags_key': key,
+    'data-utags_note': trimmedNote,
     'data-utags_exclude': '',
   })
   let li = createElement('li', { class: 'utags_li', 'data-utags_exclude': '' })
@@ -791,7 +835,7 @@ function appendTagsToPage(
     'data-utags_meta': meta ? JSON.stringify(meta) : '',
     'data-utags_exclude': '',
     class:
-      tags.length === 0
+      tags.length === 0 && !trimmedNote
         ? 'utags_text_tag utags_captain_tag'
         : 'utags_text_tag utags_captain_tag2',
   })
@@ -804,6 +848,16 @@ function appendTagsToPage(
 
   li.append(a)
   utagsUl.append(li)
+
+  // 有备注时在所有普通标签最前面插入醒目的编号备注徽章（📝 #序号）
+  if (trimmedNote) {
+    const noteLi = createElement('li', {
+      class: 'utags_li',
+      'data-utags_exclude': '',
+    })
+    noteLi.append(createNoteBadgeElement(key, trimmedNote))
+    utagsUl.append(noteLi)
+  }
 
   for (const tag of tags) {
     li = createElement('li', { class: 'utags_li', 'data-utags_exclude': '' })
@@ -921,9 +975,12 @@ function processNodeForDisplay(node: HTMLElement) {
     return
   }
 
-  const { key, tags, meta } = result
+  const { key, tags, meta, note } = result
 
-  appendTagsToPage(node, key, tags, meta)
+  appendTagsToPage(node, key, tags, meta, note)
+  if (note) {
+    scheduleRefreshPageNotesSummary()
+  }
 }
 
 configureScannedNodeProcessor(processNodeForDisplay)
@@ -990,6 +1047,7 @@ async function displayTags() {
   updateTagPositionForAllTaggedTargets()
 
   postProcess()
+  scheduleRefreshPageNotesSummary()
 
   if (DEBUG) {
     console.debug('end of displayTags')
@@ -1631,6 +1689,13 @@ async function main() {
 
   bindDocumentEvents(eventManager)
   bindWindowEvents(eventManager)
+  registerCustomHotkeys(eventManager, () => {
+    if (lastScannerResult.length > 0) {
+      enqueueScannedNodes(lastScannerResult)
+    }
+
+    scheduleRefreshPageNotesSummary()
+  })
 
   // For SPA navigation
   let lastLocation = location.href
@@ -1640,6 +1705,8 @@ async function main() {
     }
 
     lastLocation = location.href
+    resetPageNoteIndices()
+    scheduleRefreshPageNotesSummary()
     void updateAddTagsToCurrentPageMenuCommand()
   })
 

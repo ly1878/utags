@@ -853,3 +853,358 @@ table {
 [data-utags_darkmode="1"] {
   --utags-visited-title-color: #666;
 }
+
+/* ====== 自定义备注弹窗、行内徽章、悬浮卡片与底部编号汇总栏样式 ====== */
+.utags_modal .utags_prompt {
+  .utags_note_section {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .utags_note_textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 64px;
+    max-height: 180px;
+    resize: vertical;
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #1f2937;
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-family: var(--utags-text-tag-font-family) !important;
+    outline: none;
+
+    &::placeholder {
+      color: #9ca3af;
+    }
+
+    &:focus {
+      border-color: var(--utags-action-button-hover-border-color);
+      background-color: #ffffff;
+    }
+  }
+
+  .utags_source_row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #6b7280;
+    line-height: 1.4;
+    flex-wrap: wrap;
+  }
+
+  .utags_source_link {
+    color: #1a73e8;
+    text-decoration: underline;
+    max-width: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+    vertical-align: bottom;
+  }
+
+  .utags_source_update_btn {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid #d1d5db;
+    background-color: #f9fafb !important;
+    color: #374151 !important;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background-color: #e5e7eb !important;
+    }
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+  }
+}
+
+.utags_ul .utags_note_badge {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 1px 5px !important;
+  margin: 0 2px !important;
+  border-radius: 3px !important;
+  border: 1px solid #f59e0b !important;
+  background-color: #fef3c7 !important;
+  color: #92400e !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  font-family: var(--utags-text-tag-font-family) !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  vertical-align: middle !important;
+
+  &:hover {
+    background-color: #fde68a !important;
+    border-color: #d97706 !important;
+  }
+}
+
+.utags_note_popover {
+  position: fixed;
+  z-index: 2147483646;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  background-color: #ffffff;
+  color: #111827;
+  border: 1px solid #f59e0b;
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  padding: 10px 12px;
+  font-family: var(--utags-text-tag-font-family) !important;
+  font-size: 12px;
+  line-height: 1.5;
+  box-sizing: border-box;
+
+  .utags_note_popover_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  .utags_note_popover_title {
+    font-weight: 600;
+    color: #92400e;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .utags_note_popover_edit {
+    flex-shrink: 0;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid #d1d5db;
+    background-color: #f9fafb;
+    color: #1f2937;
+    cursor: pointer;
+
+    &:hover {
+      background-color: #e5e7eb;
+    }
+  }
+
+  .utags_note_popover_body {
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 180px;
+    overflow-y: auto;
+    color: #1f2937;
+    margin-bottom: 6px;
+  }
+
+  .utags_note_popover_meta {
+    font-size: 11px;
+    color: #6b7280;
+    border-top: 1px solid #f3f4f6;
+    padding-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    a {
+      color: #1a73e8;
+      text-decoration: underline;
+      word-break: break-all;
+    }
+  }
+}
+
+.utags_note_pill {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483645;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #f59e0b;
+  background-color: rgba(254, 243, 199, 0.96);
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--utags-text-tag-font-family) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+  line-height: 1.2;
+
+  &:hover {
+    background-color: #fde68a;
+  }
+}
+
+.utags_note_drawer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2147483645;
+  height: 28vh;
+  min-height: 180px;
+  max-height: 360px;
+  background-color: #ffffff;
+  color: #111827;
+  border-top: 2px solid #f59e0b;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--utags-text-tag-font-family) !important;
+  box-sizing: border-box;
+
+  .utags_note_drawer_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background-color: #fffbeb;
+    border-bottom: 1px solid #fde68a;
+    flex-shrink: 0;
+  }
+
+  .utags_note_drawer_title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #92400e;
+  }
+
+  .utags_note_drawer_close {
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 4px;
+    border: 1px solid #d1d5db;
+    background-color: #ffffff;
+    color: #374151;
+    cursor: pointer;
+
+    &:hover {
+      background-color: #f3f4f6;
+    }
+  }
+
+  .utags_note_drawer_list {
+    overflow-y: auto;
+    padding: 8px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .utags_note_drawer_item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+    background-color: #fafafa;
+    cursor: pointer;
+
+    &:hover {
+      background-color: #fffbeb;
+      border-color: #fbbf24;
+    }
+  }
+
+  .utags_note_drawer_item_main {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .utags_note_drawer_item_top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+
+  .utags_note_drawer_num {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background-color: #f59e0b;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .utags_note_drawer_name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #111827;
+  }
+
+  .utags_note_drawer_count {
+    font-size: 11px;
+    color: #b45309;
+    background-color: #fef3c7;
+    padding: 0 5px;
+    border-radius: 3px;
+  }
+
+  .utags_note_drawer_text {
+    font-size: 12px;
+    color: #374151;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.45;
+  }
+
+  .utags_note_drawer_source {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #6b7280;
+
+    a {
+      color: #1a73e8;
+      text-decoration: underline;
+    }
+  }
+
+  .utags_note_drawer_edit {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    border: 1px solid #d1d5db;
+    background-color: #ffffff;
+    color: #1f2937;
+    cursor: pointer;
+
+    &:hover {
+      background-color: #e5e7eb;
+    }
+  }
+}
+
+.utags_note_flash_highlight {
+  outline: 3px solid #f59e0b !important;
+  outline-offset: 2px !important;
+  border-radius: 4px !important;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25) !important;
+  transition: outline-color 0.3s ease;
+}

@@ -105,6 +105,23 @@ body {
   'settings.quickTagsPlaceholder': '★, ⭐, 💎',
   'settings.enableQuickStar': '启用快速添加星标',
   'settings.enableVimiumHint': '使用 Vimium / Vimium C 快捷键提示时自动显示标签图标',
+  'settings.noteDefaultTag': '仅填写备注未填标签时自动补充的默认标签',
+  'settings.hotkeyXiaohongshuProfile': '小红书用户主页快捷打标签（例如 Option+1）',
+  'settings.hotkeyXProfile': 'X (Twitter) 用户主页快捷打标签（例如 Option+2）',
+  'settings.hotkeyNoteDrawer': '切换页面底部备注汇总栏快捷键（例如 Option+0）',
+  'prompt.noteLabel': '备注',
+  'prompt.notePlaceholder': '输入备注（可选）｜Enter 换行 · ⌘/Ctrl+Enter 保存 · Shift+Tab 回标签 · Esc 取消',
+  'prompt.tagsShortcutHint': 'Tab 切到备注 · Enter 确认',
+  'prompt.sourceLabel': '添加来源',
+  'prompt.sourceUpdate': '更新为当前页',
+  'prompt.sourceUpdated': '已设为当前页',
+  'note.drawerButton': '本页备注',
+  'note.drawerTitle': '本页备注汇总',
+  'note.edit': '编辑',
+  'note.source': '来源',
+  'note.updatedAt': '更新于',
+  'note.occurrences': '{count}处',
+  'note.close': '收起',
 }
 
 export default messages

@@ -201,14 +201,29 @@ function stopEventPropagation(event: Event) {
   event.stopImmediatePropagation()
 }
 
+export type AdvancedPromptOptions = {
+  note?: string
+  sourceUrl?: string
+  sourceTitle?: string
+  focusNote?: boolean
+}
+
+export type AdvancedPromptResult = {
+  tags: string
+  note: string
+  updateSourceToCurrent?: boolean
+}
+
 function createPromptView(
   message: string,
   value: string | undefined,
+  options: AdvancedPromptOptions | undefined,
   // eslint-disable-next-line @typescript-eslint/no-restricted-types
-  resolve: (value: string | null) => void
+  resolve: (value: AdvancedPromptResult | null) => void
 ) {
   let closed = false
   let selectMode = false
+  let updateSourceToCurrent = false
   const modal = createModal({ class: 'utags_prompt' })
   const content = modal.getContentElement()
   value = value || ''
@@ -234,7 +249,7 @@ function createPromptView(
   let enableCloseModalOnBlur = false
   const input = addElement(content, 'input', {
     type: 'text',
-    placeholder: 'foo, bar',
+    placeholder: `foo, bar  (${i('prompt.tagsShortcutHint')})`,
     onblur(event: FocusEvent) {
       // console.log('onblur', event.relatedTarget, doc.activeElement, Date.now())
       // relatedTarget is null when Escape key pressed
@@ -264,12 +279,80 @@ function createPromptView(
     },
   }) as HTMLInputElement
 
+  // 备注输入区：支持 Tab 从标签框直接切换，浅灰占位文字提示全部快捷键
+  const noteSection = addElement(content, 'div', {
+    class: 'utags_note_section',
+  })
+  const noteTextarea = addElement(noteSection, 'textarea', {
+    class: 'utags_note_textarea',
+    rows: '3',
+    placeholder: i('prompt.notePlaceholder'),
+    value: options?.note || '',
+  }) as HTMLTextAreaElement
+  noteTextarea.value = options?.note || ''
+
+  // 来源页回溯显示（有记录时展示，附带“更新为当前页”按钮）
+  if (options?.sourceUrl) {
+    const sourceRow = addElement(noteSection, 'div', {
+      class: 'utags_source_row',
+    })
+    addElement(sourceRow, 'span', {
+      class: 'utags_source_label',
+      textContent: `${i('prompt.sourceLabel')}: `,
+    })
+    const sourceLink = addElement(sourceRow, 'a', {
+      class: 'utags_source_link',
+      href: options.sourceUrl,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      title: options.sourceUrl,
+      textContent: options.sourceTitle || options.sourceUrl,
+    })
+    const updateSourceBtn = addElement(sourceRow, 'button', {
+      type: 'button',
+      class: 'utags_source_update_btn',
+      textContent: i('prompt.sourceUpdate'),
+      onclick(event: Event) {
+        stopEventPropagation(event)
+        updateSourceToCurrent = true
+        if (sourceLink) {
+          sourceLink.setAttribute('href', location.href)
+          sourceLink.setAttribute('title', location.href)
+          sourceLink.textContent = document.title || location.href
+        }
+
+        if (updateSourceBtn) {
+          updateSourceBtn.textContent = i('prompt.sourceUpdated')
+          updateSourceBtn.setAttribute('disabled', 'true')
+        }
+      },
+    })
+  }
+
+  const focusToNote = () => {
+    if (closed) {
+      return
+    }
+
+    noteTextarea.focus()
+    const end = noteTextarea.value.length
+    noteTextarea.setSelectionRange(end, end)
+  }
+
   setTimeout(() => {
-    focusToInput(true)
+    if (options?.focusNote) {
+      focusToNote()
+    } else {
+      focusToInput(true)
+    }
   }, 1) // After focus-trap-lite init
   // Try again
   setTimeout(() => {
-    focusToInput(true)
+    if (options?.focusNote) {
+      focusToNote()
+    } else {
+      focusToInput(true)
+    }
   }, 10) // After focus-trap-lite init
 
   // Workaround for Vimium conflict:
@@ -340,17 +423,18 @@ function createPromptView(
     class: 'utags_buttons_wrapper',
   })
 
-  const closeModal = (value?: string) => {
+  const closeModal = (result?: AdvancedPromptResult) => {
     if (closed) {
       return
     }
 
     closed = true
     removeEventListener(input, 'keydown', keydonwHandler, true)
+    removeEventListener(noteTextarea, 'keydown', keydonwHandler, true)
     removeEventListener(doc, 'keydown', keydonwHandler, true)
     removeEventListener(doc, 'mousedown', mousedownHandler, true)
     removeEventListener(doc, 'click', clickHandler, true)
-    removeEventListener(doc, 'mouseover', mouseoverHandler, true)
+    removeEventListener(doc, 'mousemove', mouseoverHandler, true)
     // https://github.com/utags/utags/issues/138
     // use setTimeout to resolve Safari issue
     // Scroll to end because focus to input element, but input element is not visible or removed from dom
@@ -359,11 +443,19 @@ function createPromptView(
       modal.remove()
     }, 10)
     // eslint-disable-next-line eqeqeq, no-eq-null
-    resolve(value == null ? null : value)
+    resolve(result == null ? null : result)
   }
 
   const okHandler = () => {
-    closeModal(Array.from(currentTags).join(','))
+    if (input.value.trim()) {
+      onSelect(input.value.trim(), input)
+    }
+
+    closeModal({
+      tags: Array.from(currentTags).join(','),
+      note: noteTextarea.value.trim(),
+      updateSourceToCurrent,
+    })
   }
 
   addElement(buttonWrapper, 'button', {
@@ -391,6 +483,33 @@ function createPromptView(
       return // 如果事件已经在进行中，则不做任何事。
     }
 
+    const isNoteFocused =
+      event.target === noteTextarea || doc.activeElement === noteTextarea
+
+    // 备注框内键盘流：Enter 换行、Cmd/Ctrl+Enter 保存、Shift+Tab 回标签框、Esc 关闭
+    if (isNoteFocused) {
+      if (event.key === 'Escape') {
+        stopEventPropagation(event)
+        closeModal()
+        return
+      }
+
+      if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+        stopEventPropagation(event)
+        okHandler()
+        return
+      }
+
+      if (event.key === 'Tab' && event.shiftKey) {
+        stopEventPropagation(event)
+        focusToInput()
+        return
+      }
+
+      // 备注框内其余按键（含普通 Enter 换行、方向键移动光标、退格、输入法）全部放行给 textarea 自身处理
+      return
+    }
+
     let current = $('.utags_modal_content ul.utags_select_list .utags_active')
 
     switch (event.key) {
@@ -415,7 +534,9 @@ function createPromptView(
         stopEventPropagation(event)
         focusToInput()
 
-        if (current) {
+        if (event.metaKey || event.ctrlKey) {
+          okHandler()
+        } else if (current) {
           onSelect(current.textContent, input)
         } else if (input.value.trim()) {
           onSelect(input.value.trim(), input)
@@ -427,10 +548,18 @@ function createPromptView(
       }
 
       case 'Tab': {
-        // 取消默认动作，从而避免处理两次。
-        // stopEventPropagation(event)
-        // focusToInput()
-        // selectMode = false
+        // 标签输入框按 Tab 直接切换到备注框；先将已输入未回车的标签加入列表
+        if (!event.shiftKey) {
+          stopEventPropagation(event)
+          selectMode = false
+          removeAllActive()
+          if (input.value.trim()) {
+            onSelect(input.value.trim(), input)
+          }
+
+          focusToNote()
+        }
+
         break
       }
 
@@ -550,6 +679,7 @@ function createPromptView(
   }
 
   addEventListener(input, 'keydown', keydonwHandler, true)
+  addEventListener(noteTextarea, 'keydown', keydonwHandler, true)
   addEventListener(doc, 'keydown', keydonwHandler, true)
 
   const mousedownHandler = (event: Event) => {
@@ -565,7 +695,11 @@ function createPromptView(
     }
 
     if (target.closest('.utags_modal_content')) {
-      if (target === input) {
+      if (
+        target === input ||
+        target === noteTextarea ||
+        target.closest('.utags_source_row')
+      ) {
         return
       }
 
@@ -599,12 +733,20 @@ function createPromptView(
 
     if (
       !target.closest('.utags_modal_content button') &&
-      !target.closest('.utags_modal_content .utags_footer a')
+      !target.closest('.utags_modal_content .utags_footer a') &&
+      !target.closest('.utags_modal_content .utags_source_link')
     ) {
       stopEventPropagation(event)
     }
 
     if (target.closest('.utags_modal_content')) {
+      if (
+        target === noteTextarea ||
+        target.closest('.utags_source_row')
+      ) {
+        return
+      }
+
       focusToInput()
       if (target.closest('.utags_modal_content ul.utags_select_list li')) {
         onSelect(target.textContent, input)
@@ -658,8 +800,9 @@ function createPromptView(
 
 export async function advancedPrompt(
   message: string,
-  value: string | undefined
-) {
+  value: string | undefined,
+  options?: AdvancedPromptOptions
+): Promise<AdvancedPromptResult | null> {
   pinnedTags = await getPinnedTags()
   mostUsedTags = await getMostUsedTags()
   recentAddedTags = await getRecentAddedTags()
@@ -668,6 +811,6 @@ export async function advancedPrompt(
   disableTagStyleInPrompt = !getSettingsValue<boolean>('enableTagStyleInPrompt')
 
   return new Promise((resolve) => {
-    createPromptView(message, value, resolve)
+    createPromptView(message, value, options, resolve)
   })
 }

@@ -9,22 +9,14 @@ import {
   isTouchScreen,
   removeClass,
 } from 'browser-extension-utils'
-import { splitTags } from 'utags-utils'
 
-import { i } from '../messages'
-import { saveTags } from '../storage/bookmarks'
-import { getEmojiTags } from '../storage/tags'
-import { type NullOrUndefined, type UserTag, type UserTagMeta } from '../types'
-import { filterTags, sortTags } from '../utils'
+import { type UserTagMeta } from '../types'
 import { type EventListenerManager } from '../utils/event-listener-manager'
-import { advancedPrompt } from './advanced-tag-manager'
-import { simplePrompt } from './simple-tag-manger'
+import { isPromptOpen, openTagAndNotePrompt } from './custom-prompt-flow'
 import { createInterval } from './timer-manager'
-import { addVisited, removeVisited, TAG_VISITED } from './visited'
 
 const numberLimitOfShowAllUtagsInArea = 10
 let lastShownArea: HTMLElement | undefined
-let isPromptShown = false
 
 export function hideAllUtagsInArea(target?: HTMLElement) {
   const element = $('.utags_show_all')
@@ -170,50 +162,27 @@ function bindDocumentEventsInternal(
           event.stopPropagation()
           event.stopImmediatePropagation()
 
-          if (!captainTag.dataset.utags_key || isPromptShown) {
+          if (!captainTag.dataset.utags_key || isPromptOpen()) {
             return
           }
 
-          isPromptShown = true
-
           setTimeout(async () => {
             const key = captainTag.dataset.utags_key
+            if (!key) {
+              return
+            }
+
             const tags = captainTag.dataset.utags_tags || ''
             const meta: UserTagMeta | undefined = captainTag.dataset.utags_meta
               ? (JSON.parse(captainTag.dataset.utags_meta) as UserTagMeta)
               : undefined
-            const myPrompt = getSettingsValue('useSimplePrompt')
-              ? simplePrompt
-              : advancedPrompt
-            const newTags = (await myPrompt(i('prompt.addTags'), tags)) as
-              | string
-              | NullOrUndefined
 
-            isPromptShown = false
-
-            captainTag.focus()
-            // eslint-disable-next-line eqeqeq
-            if (key && newTags != undefined) {
-              const emojiTags = await getEmojiTags()
-              const newTagsArray = sortTags(
-                filterTags(splitTags(newTags), TAG_VISITED),
-                emojiTags
-              )
-
-              if (
-                tags.includes(TAG_VISITED) &&
-                !newTags.includes(TAG_VISITED)
-              ) {
-                removeVisited(key)
-              } else if (
-                !tags.includes(TAG_VISITED) &&
-                newTags.includes(TAG_VISITED)
-              ) {
-                addVisited(key)
-              }
-
-              await saveTags(key, newTagsArray, meta)
-            }
+            await openTagAndNotePrompt({
+              key,
+              initialTags: tags,
+              meta,
+              returnFocusTo: captainTag,
+            })
           })
         } else if (textTag) {
           event.stopPropagation()

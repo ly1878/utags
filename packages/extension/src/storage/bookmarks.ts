@@ -321,6 +321,26 @@ export async function saveBookmark(
       ...meta,
     }
 
+    // 当调用方显式清空备注（传入 note: '' 或 undefined）时移除该字段，避免留下空备注
+    if (meta && 'note' in meta) {
+      const trimmedNote =
+        typeof meta.note === 'string' ? meta.note.trim() : ''
+      if (trimmedNote) {
+        newMeta.note = trimmedNote
+      } else {
+        delete newMeta.note
+      }
+    }
+
+    // 清理空来源字段
+    if (meta && 'sourceUrl' in meta && !meta.sourceUrl) {
+      delete newMeta.sourceUrl
+    }
+
+    if (meta && 'sourceTitle' in meta && !meta.sourceTitle) {
+      delete newMeta.sourceTitle
+    }
+
     // Use existing data's created time, not the input meta.created
     // This preserves the original creation timestamp of the bookmark
     newMeta.created = normalizeCreated(

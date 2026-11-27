@@ -40,6 +40,10 @@ export function shouldUpdateUtagsWhenNodeUpdated(nodeList: NodeList) {
       classList.contains('utags_modal') ||
       classList.contains('utags_modal_wrapper') ||
       classList.contains('utags_modal_content') ||
+      classList.contains('utags_note_badge') ||
+      classList.contains('utags_note_popover') ||
+      classList.contains('utags_note_pill') ||
+      classList.contains('utags_note_drawer') ||
       classList.contains('browser_extension_settings_v2_container')
     ) {
       // Early exit if any of the classes match
@@ -57,21 +61,23 @@ export function shouldUpdateUtagsWhenNodeUpdated(nodeList: NodeList) {
 
 export function buildTagsForDisplay(
   node: HTMLElement
-): { key: string; tags: string[]; meta?: UserTagMeta } | undefined {
+): { key: string; tags: string[]; meta?: UserTagMeta; note?: string } | undefined {
   const utags = getElementUtags(node)
   if (!utags || !utags.key) {
     return
   }
 
   const key = utags.key
-  const object = getTags(key) as { tags?: string[] }
+  const object = getTags(key) as { tags?: string[]; meta?: { note?: string } }
 
   const tags: string[] = (object.tags || []).slice()
+  const note =
+    typeof object.meta?.note === 'string' ? object.meta.note.trim() : ''
   // The visited state can be updated by other tabs, so re-check before adding the visited tag.
   markElementWhetherVisited(key, node)
   if (node.dataset.utags_visited === '1') {
     tags.push(TAG_VISITED)
   }
 
-  return { key, tags, meta: utags.meta }
+  return { key, tags, meta: utags.meta, note }
 }
