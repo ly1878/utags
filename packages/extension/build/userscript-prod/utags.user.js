@@ -16,7 +16,7 @@
 // @namespace            https://utags.pipecraft.net/
 // @homepageURL          https://github.com/ly1878/utags/tree/custom-jimmy
 // @supportURL           https://github.com/utags/utags/issues
-// @version              0.34.2-jimmy.1
+// @version              0.34.2.1
 // @updateURL            https://raw.githubusercontent.com/ly1878/utags/custom-jimmy/packages/extension/build/userscript-prod/utags.user.js
 // @downloadURL          https://raw.githubusercontent.com/ly1878/utags/custom-jimmy/packages/extension/build/userscript-prod/utags.user.js
 // @description          Enhance your browsing experience by adding custom tags and notes to users, posts, and videos across the web. Perfect for organizing content, identifying users, and filtering out unwanted posts. Also functions as a modern bookmark management tool. Supports 100+ popular websites including X (Twitter), Reddit, Facebook, Threads, Instagram, YouTube, TikTok, GitHub, Hacker News, Greasy Fork, pixiv, Twitch, and many more.
