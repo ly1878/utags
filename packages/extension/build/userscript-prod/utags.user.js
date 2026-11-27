@@ -14,9 +14,11 @@
 // @name:vi              🏷️ UTags - Thêm tag người dùng vào liên kết
 // @name:ru              🏷️ UTags - Добавление пользовательских тегов к ссылкам
 // @namespace            https://utags.pipecraft.net/
-// @homepageURL          https://github.com/utags/utags#readme
+// @homepageURL          https://github.com/ly1878/utags/tree/custom-jimmy
 // @supportURL           https://github.com/utags/utags/issues
-// @version              0.34.2
+// @version              0.34.2-jimmy.1
+// @updateURL            https://raw.githubusercontent.com/ly1878/utags/custom-jimmy/packages/extension/build/userscript-prod/utags.user.js
+// @downloadURL          https://raw.githubusercontent.com/ly1878/utags/custom-jimmy/packages/extension/build/userscript-prod/utags.user.js
 // @description          Enhance your browsing experience by adding custom tags and notes to users, posts, and videos across the web. Perfect for organizing content, identifying users, and filtering out unwanted posts. Also functions as a modern bookmark management tool. Supports 100+ popular websites including X (Twitter), Reddit, Facebook, Threads, Instagram, YouTube, TikTok, GitHub, Hacker News, Greasy Fork, pixiv, Twitch, and many more.
 // @description:zh-CN    为网页上的用户、帖子、视频添加自定义标签和备注，让你的浏览体验更加个性化和高效。轻松识别用户、整理内容、过滤无关信息。同时也是一个现代化的书签管理工具。支持 100+ 热门网站，包括 V2EX、X (Twitter)、YouTube、TikTok、Reddit、GitHub、B站、抖音、小红书、知乎、掘金、豆瓣、吾爱破解、pixiv、LINUX DO、小众软件、NGA、BOSS直聘等。
 // @description:zh-HK    為網頁上的用戶、帖子、視頻添加自定義標籤和備註，讓你的瀏覽體驗更加個性化和高效。輕鬆識別用戶、整理內容、過濾無關信息。同時也是一個現代化的書籤管理工具。支持 100+ 熱門網站，包括 X (Twitter)、Reddit、Facebook、Instagram、YouTube、TikTok、GitHub、Hacker News、Greasy Fork、pixiv、Twitch 等。
@@ -73,6 +75,7 @@
 //
 ;(() => {
   "use strict"
+  var __freeze = Object.freeze
   var __defProp = Object.defineProperty
   var __defProps = Object.defineProperties
   var __getOwnPropDescs = Object.getOwnPropertyDescriptors
@@ -112,6 +115,10 @@
   }
   var __publicField = (obj, key, value) =>
     __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value)
+  var __template = (cooked, raw) =>
+    __freeze(
+      __defProp(cooked, "raw", { value: __freeze(raw || cooked.slice()) })
+    )
   var availableLocales = ["en"]
   var regexCache = /* @__PURE__ */ new Map()
   function initAvailableLocales(array) {
@@ -460,10 +467,10 @@
     }
   }
   var getAttribute = (element, name) => {
-    var _a
+    var _a2
     return element && element.getAttribute
-      ? (_a = element.getAttribute(name)) != null
-        ? _a
+      ? (_a2 = element.getAttribute(name)) != null
+        ? _a2
         : void 0
       : void 0
   }
@@ -1158,12 +1165,12 @@
     await setValue2(storageKey, settings2)
   }
   function getSettingsValue(key) {
-    var _a
+    var _a2
     return Object.hasOwn(settings, key)
       ? settings[key]
-      : (_a = settingsTable[key]) == null
+      : (_a2 = settingsTable[key]) == null
         ? void 0
-        : _a.defaultValue
+        : _a2.defaultValue
   }
   var closeModal = () => {
     const settingsContainer = getSettingsContainer()
@@ -1175,11 +1182,11 @@
     removeEventListener(doc, "beforeShowSettings", onBeforeShowSettings, true)
   }
   function hideSettings() {
-    var _a
+    var _a2
     if (win.self !== win.top) {
-      ;(_a = win.top) == null
+      ;(_a2 = win.top) == null
         ? void 0
-        : _a.postMessage(
+        : _a2.postMessage(
             {
               type: "bes-hide-settings",
               id: settingsOptions == null ? void 0 : settingsOptions.id,
@@ -1195,16 +1202,16 @@
     return Boolean(settingsContainer)
   }
   var onDocumentClick = (event) => {
-    var _a
+    var _a2
     const path =
-      ((_a = event.composedPath) == null ? void 0 : _a.call(event)) || []
+      ((_a2 = event.composedPath) == null ? void 0 : _a2.call(event)) || []
     const insideContainer = path.some((node) => {
-      var _a2
+      var _a3
       return (
         node instanceof HTMLElement &&
-        ((_a2 = node.classList) == null
+        ((_a3 = node.classList) == null
           ? void 0
-          : _a2.contains("".concat(prefix, "container")))
+          : _a3.contains("".concat(prefix, "container")))
       )
     })
     if (insideContainer) {
@@ -1521,11 +1528,11 @@
     closeModal()
   }
   async function showSettings() {
-    var _a
+    var _a2
     if (win.self !== win.top) {
-      ;(_a = win.top) == null
+      ;(_a2 = win.top) == null
         ? void 0
-        : _a.postMessage(
+        : _a2.postMessage(
             {
               type: "bes-show-settings",
               id: settingsOptions == null ? void 0 : settingsOptions.id,
@@ -2046,7 +2053,7 @@
   }
   var getTags = getBookmark
   async function saveBookmark(key, tags, meta) {
-    var _a, _b, _c, _d
+    var _a2, _b, _c, _d
     console.log("saveBookmark", key, tags, meta)
     const now = Date.now()
     const bookmarksStore = await getBookmarksStore()
@@ -2091,11 +2098,26 @@
       oldTags = existingData.tags || []
       const title =
         trimTitle(meta == null ? void 0 : meta.title) ||
-        trimTitle((_a = existingData.meta) == null ? void 0 : _a.title)
+        trimTitle((_a2 = existingData.meta) == null ? void 0 : _a2.title)
       const newMeta = __spreadValues(
         __spreadValues({}, existingData.meta),
         meta
       )
+      if (meta && "note" in meta) {
+        const trimmedNote =
+          typeof meta.note === "string" ? meta.note.trim() : ""
+        if (trimmedNote) {
+          newMeta.note = trimmedNote
+        } else {
+          delete newMeta.note
+        }
+      }
+      if (meta && "sourceUrl" in meta && !meta.sourceUrl) {
+        delete newMeta.sourceUrl
+      }
+      if (meta && "sourceTitle" in meta && !meta.sourceTitle) {
+        delete newMeta.sourceTitle
+      }
       newMeta.created = normalizeCreated(
         (_b = existingData.meta) == null ? void 0 : _b.created,
         (_c = existingData.meta) == null ? void 0 : _c.updated,
@@ -2158,7 +2180,7 @@
     return filteredData
   }
   async function migrateV2toV3(bookmarksStore) {
-    var _a, _b, _c
+    var _a2, _b, _c
     console.info("Starting migration from V2 to V3")
     const now = Date.now()
     let minCreated = now
@@ -2231,7 +2253,7 @@
         }
       }
       const normalizedCreated = normalizeCreated(
-        (_a = bookmarkV2.meta) == null ? void 0 : _a.created,
+        (_a2 = bookmarkV2.meta) == null ? void 0 : _a2.created,
         (_b = bookmarkV2.meta) == null ? void 0 : _b.updated,
         now
       )
@@ -2256,7 +2278,7 @@
     console.info("Migration to V3 completed successfully")
   }
   async function migrateV3_fixV0_13_0TimestampBug(bookmarksStore) {
-    var _a, _b, _c
+    var _a2, _b, _c
     const oldMeta = bookmarksStore.meta
     const oldData = bookmarksStore.data
     if (oldMeta.extensionVersion !== "0.13.0") {
@@ -2293,7 +2315,7 @@
         continue
       }
       const normalizedCreated = normalizeCreated(
-        (_a = bookmarkOld.meta) == null ? void 0 : _a.created,
+        (_a2 = bookmarkOld.meta) == null ? void 0 : _a2.created,
         (_b = bookmarkOld.meta) == null ? void 0 : _b.updated,
         now
       )
@@ -2448,6 +2470,10 @@
         classList.contains("utags_modal") ||
         classList.contains("utags_modal_wrapper") ||
         classList.contains("utags_modal_content") ||
+        classList.contains("utags_note_badge") ||
+        classList.contains("utags_note_popover") ||
+        classList.contains("utags_note_pill") ||
+        classList.contains("utags_note_drawer") ||
         classList.contains("browser_extension_settings_v2_container")
       ) {
         return false
@@ -2459,6 +2485,7 @@
     return false
   }
   function buildTagsForDisplay(node) {
+    var _a2
     const utags = getElementUtags(node)
     if (!utags || !utags.key) {
       return
@@ -2466,11 +2493,15 @@
     const key = utags.key
     const object = getTags(key)
     const tags = (object.tags || []).slice()
+    const note =
+      typeof ((_a2 = object.meta) == null ? void 0 : _a2.note) === "string"
+        ? object.meta.note.trim()
+        : ""
     markElementWhetherVisited(key, node)
     if (node.dataset.utags_visited === "1") {
       tags.push(TAG_VISITED)
     }
-    return { key, tags, meta: utags.meta }
+    return { key, tags, meta: utags.meta, note }
   }
   var messages14 = {
     "settings.enableCurrentSite": "UTags auf der aktuellen Website aktivieren",
@@ -2605,6 +2636,29 @@
     "settings.quickTags": "Quick Tags",
     "settings.quickTagsPlaceholder": "\u2605, \u2B50, \u{1F48E}",
     "settings.enableQuickStar": "Enable quick star adding",
+    "settings.enableVimiumHint":
+      "Show tag icons automatically when Vimium / Vimium C hints are active",
+    "settings.noteDefaultTag": "Auto-added tag when saving a note without tags",
+    "settings.hotkeyXiaohongshuProfile":
+      "Shortcut to tag Xiaohongshu user profile or post author (e.g. Option+1)",
+    "settings.hotkeyXProfile":
+      "Shortcut to tag X (Twitter) user profile or post author (e.g. Option+2)",
+    "settings.hotkeyNoteDrawer":
+      "Shortcut to toggle bottom notes drawer (e.g. Option+0)",
+    "prompt.noteLabel": "Note",
+    "prompt.notePlaceholder":
+      "Optional note | Enter: newline \xB7 \u2318/Ctrl+Enter: save \xB7 Shift+Tab: back to tags \xB7 Esc: cancel",
+    "prompt.tagsShortcutHint": "Tab: jump to note \xB7 Enter: confirm",
+    "prompt.sourceLabel": "Source",
+    "prompt.sourceUpdate": "Use current page",
+    "prompt.sourceUpdated": "Updated to current page",
+    "note.drawerButton": "Notes on page",
+    "note.drawerTitle": "Notes on this page",
+    "note.edit": "Edit",
+    "note.source": "Source",
+    "note.updatedAt": "Updated",
+    "note.occurrences": "{count} places",
+    "note.close": "Close",
   }
   var en_default2 = messages15
   var messages16 = {
@@ -3285,6 +3339,31 @@
     "settings.quickTagsPlaceholder": "\u2605, \u2B50, \u{1F48E}",
     "settings.enableQuickStar":
       "\u542F\u7528\u5FEB\u901F\u6DFB\u52A0\u661F\u6807",
+    "settings.enableVimiumHint":
+      "\u4F7F\u7528 Vimium / Vimium C \u5FEB\u6377\u952E\u63D0\u793A\u65F6\u81EA\u52A8\u663E\u793A\u6807\u7B7E\u56FE\u6807",
+    "settings.noteDefaultTag":
+      "\u4EC5\u586B\u5199\u5907\u6CE8\u672A\u586B\u6807\u7B7E\u65F6\u81EA\u52A8\u8865\u5145\u7684\u9ED8\u8BA4\u6807\u7B7E",
+    "settings.hotkeyXiaohongshuProfile":
+      "\u5C0F\u7EA2\u4E66\u7528\u6237\u4E3B\u9875/\u5E16\u5B50\u4F5C\u8005\u5FEB\u6377\u6253\u6807\u7B7E\uFF08\u4F8B\u5982 Option+1\uFF09",
+    "settings.hotkeyXProfile":
+      "X (Twitter) \u7528\u6237\u4E3B\u9875/\u5E16\u5B50\u4F5C\u8005\u5FEB\u6377\u6253\u6807\u7B7E\uFF08\u4F8B\u5982 Option+2\uFF09",
+    "settings.hotkeyNoteDrawer":
+      "\u5207\u6362\u9875\u9762\u5E95\u90E8\u5907\u6CE8\u6C47\u603B\u680F\u5FEB\u6377\u952E\uFF08\u4F8B\u5982 Option+0\uFF09",
+    "prompt.noteLabel": "\u5907\u6CE8",
+    "prompt.notePlaceholder":
+      "\u8F93\u5165\u5907\u6CE8\uFF08\u53EF\u9009\uFF09\uFF5CEnter \u6362\u884C \xB7 \u2318/Ctrl+Enter \u4FDD\u5B58 \xB7 Shift+Tab \u56DE\u6807\u7B7E \xB7 Esc \u53D6\u6D88",
+    "prompt.tagsShortcutHint":
+      "Tab \u5207\u5230\u5907\u6CE8 \xB7 Enter \u786E\u8BA4",
+    "prompt.sourceLabel": "\u6DFB\u52A0\u6765\u6E90",
+    "prompt.sourceUpdate": "\u66F4\u65B0\u4E3A\u5F53\u524D\u9875",
+    "prompt.sourceUpdated": "\u5DF2\u8BBE\u4E3A\u5F53\u524D\u9875",
+    "note.drawerButton": "\u672C\u9875\u5907\u6CE8",
+    "note.drawerTitle": "\u672C\u9875\u5907\u6CE8\u6C47\u603B",
+    "note.edit": "\u7F16\u8F91",
+    "note.source": "\u6765\u6E90",
+    "note.updatedAt": "\u66F4\u65B0\u4E8E",
+    "note.occurrences": "{count}\u5904",
+    "note.close": "\u6536\u8D77",
   }
   var zh_cn_default2 = messages24
   var messages25 = {
@@ -3648,6 +3727,9 @@
   function unregisterUtagsUl(ul) {
     utagsUlSet.delete(ul)
   }
+  function getAllRegisteredUtagsUls() {
+    return utagsUlSet.values()
+  }
   function clearUtagsUlRegistry() {
     utagsUlSet.clear()
   }
@@ -3791,9 +3873,9 @@
     )
   }
   function sortBookmarkProperties(value) {
-    const _a = value,
-      { tags, meta } = _a,
-      rest = __objRest(_a, ["tags", "meta"])
+    const _a2 = value,
+      { tags, meta } = _a2,
+      rest = __objRest(_a2, ["tags", "meta"])
     return __spreadProps(
       __spreadValues(
         {
@@ -3870,11 +3952,11 @@
     return trimTitle(extractTextWithImageAlt(element))
   }
   function getDirectChildText(element) {
-    var _a
+    var _a2
     const parts = []
     for (const node of element.childNodes) {
       if (node.nodeType === Node.TEXT_NODE) {
-        const text = ((_a = node.textContent) != null ? _a : "").trim()
+        const text = ((_a2 = node.textContent) != null ? _a2 : "").trim()
         if (text) parts.push(text)
       }
     }
@@ -4142,9 +4224,10 @@
     event.stopPropagation()
     event.stopImmediatePropagation()
   }
-  function createPromptView(message, value, resolve) {
+  function createPromptView(message, value, options, resolve) {
     let closed = false
     let selectMode = false
+    let updateSourceToCurrent = false
     const modal = createModal({ class: "utags_prompt" })
     const content = modal.getContentElement()
     value = value || ""
@@ -4167,7 +4250,7 @@
     let enableCloseModalOnBlur = false
     const input = addElement2(content, "input", {
       type: "text",
-      placeholder: "foo, bar",
+      placeholder: "foo, bar  (".concat(i2("prompt.tagsShortcutHint"), ")"),
       onblur(event) {
         if (event.relatedTarget) {
         }
@@ -4186,11 +4269,72 @@
         }, 1)
       },
     })
+    const noteSection = addElement2(content, "div", {
+      class: "utags_note_section",
+    })
+    const noteTextarea = addElement2(noteSection, "textarea", {
+      class: "utags_note_textarea",
+      rows: "3",
+      placeholder: i2("prompt.notePlaceholder"),
+      value: (options == null ? void 0 : options.note) || "",
+    })
+    noteTextarea.value = (options == null ? void 0 : options.note) || ""
+    if (options == null ? void 0 : options.sourceUrl) {
+      const sourceRow = addElement2(noteSection, "div", {
+        class: "utags_source_row",
+      })
+      addElement2(sourceRow, "span", {
+        class: "utags_source_label",
+        textContent: "".concat(i2("prompt.sourceLabel"), ": "),
+      })
+      const sourceLink = addElement2(sourceRow, "a", {
+        class: "utags_source_link",
+        href: options.sourceUrl,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        title: options.sourceUrl,
+        textContent: options.sourceTitle || options.sourceUrl,
+      })
+      const updateSourceBtn = addElement2(sourceRow, "button", {
+        type: "button",
+        class: "utags_source_update_btn",
+        textContent: i2("prompt.sourceUpdate"),
+        onclick(event) {
+          stopEventPropagation(event)
+          updateSourceToCurrent = true
+          if (sourceLink) {
+            sourceLink.setAttribute("href", location.href)
+            sourceLink.setAttribute("title", location.href)
+            sourceLink.textContent = document.title || location.href
+          }
+          if (updateSourceBtn) {
+            updateSourceBtn.textContent = i2("prompt.sourceUpdated")
+            updateSourceBtn.setAttribute("disabled", "true")
+          }
+        },
+      })
+    }
+    const focusToNote = () => {
+      if (closed) {
+        return
+      }
+      noteTextarea.focus()
+      const end = noteTextarea.value.length
+      noteTextarea.setSelectionRange(end, end)
+    }
     setTimeout(() => {
-      focusToInput(true)
+      if (options == null ? void 0 : options.focusNote) {
+        focusToNote()
+      } else {
+        focusToInput(true)
+      }
     }, 1)
     setTimeout(() => {
-      focusToInput(true)
+      if (options == null ? void 0 : options.focusNote) {
+        focusToNote()
+      } else {
+        focusToInput(true)
+      }
     }, 10)
     setTimeout(() => {
       enableCloseModalOnBlur = true
@@ -4245,23 +4389,31 @@
     const buttonWrapper = addElement2(content, "div", {
       class: "utags_buttons_wrapper",
     })
-    const closeModal2 = (value2) => {
+    const closeModal2 = (result) => {
       if (closed) {
         return
       }
       closed = true
       removeEventListener(input, "keydown", keydonwHandler, true)
+      removeEventListener(noteTextarea, "keydown", keydonwHandler, true)
       removeEventListener(doc, "keydown", keydonwHandler, true)
       removeEventListener(doc, "mousedown", mousedownHandler, true)
       removeEventListener(doc, "click", clickHandler, true)
-      removeEventListener(doc, "mouseover", mouseoverHandler, true)
+      removeEventListener(doc, "mousemove", mouseoverHandler, true)
       setTimeout(() => {
         modal.remove()
       }, 10)
-      resolve(value2 == null ? null : value2)
+      resolve(result == null ? null : result)
     }
     const okHandler = () => {
-      closeModal2(Array.from(currentTags).join(","))
+      if (input.value.trim()) {
+        onSelect(input.value.trim(), input)
+      }
+      closeModal2({
+        tags: Array.from(currentTags).join(","),
+        note: noteTextarea.value.trim(),
+        updateSourceToCurrent,
+      })
     }
     addElement2(buttonWrapper, "button", {
       type: "button",
@@ -4285,6 +4437,26 @@
       if (event.defaultPrevented || !$(".utags_modal_content")) {
         return
       }
+      const isNoteFocused =
+        event.target === noteTextarea || doc.activeElement === noteTextarea
+      if (isNoteFocused) {
+        if (event.key === "Escape") {
+          stopEventPropagation(event)
+          closeModal2()
+          return
+        }
+        if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+          stopEventPropagation(event)
+          okHandler()
+          return
+        }
+        if (event.key === "Tab" && event.shiftKey) {
+          stopEventPropagation(event)
+          focusToInput()
+          return
+        }
+        return
+      }
       let current = $(".utags_modal_content ul.utags_select_list .utags_active")
       switch (event.key) {
         case "Escape": {
@@ -4303,7 +4475,9 @@
           selectMode = false
           stopEventPropagation(event)
           focusToInput()
-          if (current) {
+          if (event.metaKey || event.ctrlKey) {
+            okHandler()
+          } else if (current) {
             onSelect(current.textContent, input)
           } else if (input.value.trim()) {
             onSelect(input.value.trim(), input)
@@ -4313,6 +4487,15 @@
           break
         }
         case "Tab": {
+          if (!event.shiftKey) {
+            stopEventPropagation(event)
+            selectMode = false
+            removeAllActive()
+            if (input.value.trim()) {
+              onSelect(input.value.trim(), input)
+            }
+            focusToNote()
+          }
           break
         }
         case "ArrowDown": {
@@ -4418,6 +4601,7 @@
       }
     }
     addEventListener(input, "keydown", keydonwHandler, true)
+    addEventListener(noteTextarea, "keydown", keydonwHandler, true)
     addEventListener(doc, "keydown", keydonwHandler, true)
     const mousedownHandler = (event) => {
       if (event.defaultPrevented || !$(".utags_modal_content")) {
@@ -4428,7 +4612,11 @@
         return
       }
       if (target.closest(".utags_modal_content")) {
-        if (target === input) {
+        if (
+          target === input ||
+          target === noteTextarea ||
+          target.closest(".utags_source_row")
+        ) {
           return
         }
         event.preventDefault()
@@ -4453,11 +4641,15 @@
       }
       if (
         !target.closest(".utags_modal_content button") &&
-        !target.closest(".utags_modal_content .utags_footer a")
+        !target.closest(".utags_modal_content .utags_footer a") &&
+        !target.closest(".utags_modal_content .utags_source_link")
       ) {
         stopEventPropagation(event)
       }
       if (target.closest(".utags_modal_content")) {
+        if (target === noteTextarea || target.closest(".utags_source_row")) {
+          return
+        }
         focusToInput()
         if (target.closest(".utags_modal_content ul.utags_select_list li")) {
           onSelect(target.textContent, input)
@@ -4498,7 +4690,7 @@
     })
     modal.append()
   }
-  async function advancedPrompt(message, value) {
+  async function advancedPrompt(message, value, options) {
     pinnedTags = await getPinnedTags()
     mostUsedTags = await getMostUsedTags()
     recentAddedTags = await getRecentAddedTags()
@@ -4506,45 +4698,8 @@
     currentTags = new Set(splitTags(value))
     disableTagStyleInPrompt = !getSettingsValue("enableTagStyleInPrompt")
     return new Promise((resolve) => {
-      createPromptView(message, value, resolve)
+      createPromptView(message, value, options, resolve)
     })
-  }
-  var mergeData = async () => ({ numberOfLinks: 0, numberOfTags: 0 })
-  async function outputData() {
-    if (
-      /^(utags\.pipecraft\.net|localhost|127\.0\.0\.1)$/.test(location.hostname)
-    ) {
-      const urlMap = await getUrlMap()
-      const textarea = createElement("textarea")
-      textarea.id = "utags_output"
-      textarea.setAttribute("style", "display:none")
-      textarea.value = JSON.stringify(urlMap)
-      doc.body.append(textarea)
-      textarea.addEventListener("click", async () => {
-        if (textarea.dataset.utags_type === "export") {
-          const urlMap2 = await getUrlMap()
-          const sortedBookmarks = Object.fromEntries(
-            normalizeBookmarkData(sortBookmarks(Object.entries(urlMap2)))
-          )
-          textarea.value = JSON.stringify(sortedBookmarks)
-          textarea.dataset.utags_type = "export_done"
-          textarea.click()
-        } else if (textarea.dataset.utags_type === "import") {
-          const data = textarea.value
-          try {
-            const result = await mergeData()
-            textarea.value = JSON.stringify(result)
-            textarea.dataset.utags_type = "import_done"
-            textarea.click()
-          } catch (error) {
-            console.error(error)
-            textarea.value = JSON.stringify(error)
-            textarea.dataset.utags_type = "import_failed"
-            textarea.click()
-          }
-        }
-      })
-    }
   }
   var EventListenerManager = class {
     constructor() {
@@ -4610,8 +4765,1029 @@
   async function simplePrompt(message, value) {
     return prompt(message, value)
   }
+  var DEFAULT_NOTE_TAG = "\u{1F4DD}"
+  var isCustomPromptShown = false
+  function isPromptOpen() {
+    return isCustomPromptShown
+  }
+  function getNoteDefaultTag() {
+    const configured = getSettingsValue("noteDefaultTag")
+    const trimmed = typeof configured === "string" ? configured.trim() : ""
+    return trimmed || DEFAULT_NOTE_TAG
+  }
+  function buildSavedBookmarkPayload(params) {
+    var _a2, _b
+    const trimmedNote = (params.inputNote || "").trim()
+    const finalTags = params.inputTags.slice()
+    if (finalTags.length === 0 && trimmedNote) {
+      finalTags.push(params.noteDefaultTag || DEFAULT_NOTE_TAG)
+    }
+    const mergedMeta = __spreadValues({}, params.incomingMeta)
+    if (params.inputNote !== void 0) {
+      mergedMeta.note = trimmedNote
+    }
+    const existingSourceUrl =
+      (_a2 = params.existingMeta) == null ? void 0 : _a2.sourceUrl
+    const existingSourceTitle =
+      (_b = params.existingMeta) == null ? void 0 : _b.sourceTitle
+    if (params.updateSourceToCurrent || !existingSourceUrl) {
+      if (params.currentUrl) {
+        mergedMeta.sourceUrl = params.currentUrl
+        mergedMeta.sourceTitle = params.currentTitle || params.currentUrl
+      }
+    } else {
+      mergedMeta.sourceUrl = existingSourceUrl
+      if (existingSourceTitle) {
+        mergedMeta.sourceTitle = existingSourceTitle
+      }
+    }
+    return { tags: finalTags, meta: mergedMeta }
+  }
+  async function openTagAndNotePrompt(options) {
+    var _a2, _b, _c
+    const { key, meta, focusNote, returnFocusTo, onSaved } = options
+    if (!key || isCustomPromptShown) {
+      return false
+    }
+    isCustomPromptShown = true
+    try {
+      const existing = getBookmark(key)
+      const initialTags =
+        options.initialTags !== void 0
+          ? options.initialTags
+          : (existing.tags || []).join(", ")
+      const existingNote =
+        ((_a2 = existing.meta) == null ? void 0 : _a2.note) || ""
+      const existingSourceUrl =
+        (_b = existing.meta) == null ? void 0 : _b.sourceUrl
+      const existingSourceTitle =
+        (_c = existing.meta) == null ? void 0 : _c.sourceTitle
+      const useSimple = Boolean(getSettingsValue("useSimplePrompt"))
+      let newTagsString
+      let newNote
+      let updateSourceToCurrent = false
+      if (useSimple) {
+        newTagsString = await simplePrompt(i2("prompt.addTags"), initialTags)
+      } else {
+        const result = await advancedPrompt(i2("prompt.addTags"), initialTags, {
+          note: existingNote,
+          sourceUrl: existingSourceUrl,
+          sourceTitle: existingSourceTitle,
+          focusNote,
+        })
+        if (result) {
+          newTagsString = result.tags
+          newNote = result.note
+          updateSourceToCurrent = Boolean(result.updateSourceToCurrent)
+        }
+      }
+      isCustomPromptShown = false
+      if (returnFocusTo && returnFocusTo.isConnected) {
+        returnFocusTo.focus()
+      }
+      if (newTagsString != void 0) {
+        const emojiTags3 = await getEmojiTags()
+        const parsedTags = sortTags(
+          filterTags(splitTags(newTagsString), TAG_VISITED),
+          emojiTags3
+        )
+        if (
+          initialTags.includes(TAG_VISITED) &&
+          !newTagsString.includes(TAG_VISITED)
+        ) {
+          removeVisited(key)
+        } else if (
+          !initialTags.includes(TAG_VISITED) &&
+          newTagsString.includes(TAG_VISITED)
+        ) {
+          addVisited(key)
+        }
+        const payload = buildSavedBookmarkPayload({
+          existingTags: existing.tags || [],
+          existingMeta: existing.meta,
+          inputTags: parsedTags,
+          inputNote: newNote,
+          incomingMeta: meta,
+          updateSourceToCurrent,
+          currentUrl: location.href,
+          currentTitle: document.title,
+          noteDefaultTag: getNoteDefaultTag(),
+        })
+        await saveTags(key, payload.tags, payload.meta)
+        onSaved == null ? void 0 : onSaved()
+        return true
+      }
+      return false
+    } finally {
+      isCustomPromptShown = false
+    }
+  }
+  var pageKeyIndexMap = /* @__PURE__ */ new Map()
+  var nextPageNoteIndex = 1
+  var currentEntries = []
+  var currentEntriesMap = /* @__PURE__ */ new Map()
+  var pillButton
+  var drawerContainer
+  var popoverContainer
+  var isDrawerOpen = false
+  var popoverHideTimer
+  var activePopoverKey
+  var popoverPinned = false
+  var refreshTimer
+  function formatTimestamp(ts) {
+    if (!ts || !Number.isFinite(ts) || ts <= 0) {
+      return ""
+    }
+    try {
+      const d = new Date(ts)
+      const pad = (n) => String(n).padStart(2, "0")
+      return ""
+        .concat(d.getFullYear(), "-")
+        .concat(pad(d.getMonth() + 1), "-")
+        .concat(pad(d.getDate()), " ")
+        .concat(pad(d.getHours()), ":")
+        .concat(pad(d.getMinutes()))
+    } catch (e) {
+      return ""
+    }
+  }
+  function getOrAssignNoteIndex(key) {
+    let idx = pageKeyIndexMap.get(key)
+    if (!idx) {
+      idx = nextPageNoteIndex++
+      pageKeyIndexMap.set(key, idx)
+    }
+    return idx
+  }
+  function resetPageNoteIndices() {
+    pageKeyIndexMap.clear()
+    nextPageNoteIndex = 1
+    currentEntries = []
+    currentEntriesMap.clear()
+    hideNotePopover(true)
+    if (isDrawerOpen) {
+      isDrawerOpen = false
+      if (drawerContainer) {
+        drawerContainer.style.display = "none"
+      }
+    }
+    updatePillAndDrawer()
+  }
+  function createNoteBadgeElement(key, note) {
+    const index = getOrAssignNoteIndex(key)
+    const badge = createElement("button", {
+      type: "button",
+      class: "utags_note_badge",
+      "data-utags_note_key": key,
+      "data-utags_note_index": String(index),
+      "data-utags_exclude": "",
+      title: note,
+      textContent: "\u{1F4DD} #".concat(index),
+    })
+    badge.addEventListener("mouseenter", () => {
+      cancelPopoverHide()
+      showNotePopoverForKey(key, badge)
+    })
+    badge.addEventListener("mouseleave", () => {
+      if (!popoverPinned) {
+        schedulePopoverHide()
+      }
+    })
+    badge.addEventListener("click", (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      event.stopImmediatePropagation()
+      cancelPopoverHide()
+      if (
+        popoverPinned &&
+        popoverContainer &&
+        popoverContainer.style.display !== "none" &&
+        activePopoverKey === key
+      ) {
+        hideNotePopover(true)
+      } else {
+        popoverPinned = true
+        showNotePopoverForKey(key, badge)
+      }
+    })
+    return badge
+  }
+  function ensurePopoverContainer() {
+    if (popoverContainer && popoverContainer.isConnected) {
+      return popoverContainer
+    }
+    popoverContainer = addElement2(doc.documentElement, "div", {
+      id: "utags_note_popover",
+      class: "utags_note_popover",
+      "data-utags_exclude": "",
+      style: "display: none;",
+    })
+    popoverContainer.addEventListener("mouseenter", () => {
+      cancelPopoverHide()
+    })
+    popoverContainer.addEventListener("mouseleave", () => {
+      if (!popoverPinned) {
+        schedulePopoverHide()
+      }
+    })
+    doc.addEventListener(
+      "click",
+      (event) => {
+        const target = event.target
+        if (
+          popoverContainer &&
+          popoverContainer.style.display !== "none" &&
+          target &&
+          !target.closest("#utags_note_popover") &&
+          !target.closest(".utags_note_badge")
+        ) {
+          hideNotePopover(true)
+        }
+      },
+      true
+    )
+    return popoverContainer
+  }
+  function cancelPopoverHide() {
+    if (popoverHideTimer !== void 0) {
+      clearTimeout(popoverHideTimer)
+      popoverHideTimer = void 0
+    }
+  }
+  function schedulePopoverHide() {
+    cancelPopoverHide()
+    popoverHideTimer = globalThis.setTimeout(() => {
+      hideNotePopover(true)
+    }, 220)
+  }
+  function hideNotePopover(immediate = false) {
+    if (!immediate) {
+      schedulePopoverHide()
+      return
+    }
+    cancelPopoverHide()
+    activePopoverKey = void 0
+    popoverPinned = false
+    if (popoverContainer) {
+      popoverContainer.style.display = "none"
+    }
+  }
+  function buildEntryFromKey(key) {
+    var _a2, _b, _c, _d, _e, _f, _g
+    const existing = currentEntriesMap.get(key)
+    if (existing) {
+      return existing
+    }
+    const bookmark = getBookmark(key)
+    const note =
+      ((_b = (_a2 = bookmark.meta) == null ? void 0 : _a2.note) == null
+        ? void 0
+        : _b.trim()) || ""
+    if (!note) {
+      return void 0
+    }
+    return {
+      index: getOrAssignNoteIndex(key),
+      key,
+      title: ((_c = bookmark.meta) == null ? void 0 : _c.title) || key,
+      note,
+      tags: bookmark.tags || [],
+      sourceUrl: (_d = bookmark.meta) == null ? void 0 : _d.sourceUrl,
+      sourceTitle: (_e = bookmark.meta) == null ? void 0 : _e.sourceTitle,
+      updated:
+        ((_f = bookmark.meta) == null ? void 0 : _f.updated) ||
+        ((_g = bookmark.meta) == null ? void 0 : _g.created),
+      elements: [],
+      cursor: 0,
+    }
+  }
+  function showNotePopoverForKey(key, anchor) {
+    const entry = buildEntryFromKey(key)
+    if (!entry) {
+      return
+    }
+    const pop = ensurePopoverContainer()
+    activePopoverKey = key
+    pop.textContent = ""
+    const header = addElement2(pop, "div", {
+      class: "utags_note_popover_header",
+    })
+    addElement2(header, "span", {
+      class: "utags_note_popover_title",
+      textContent: "\u{1F4DD} #".concat(entry.index, " ").concat(entry.title),
+      title: entry.title,
+    })
+    addElement2(header, "button", {
+      type: "button",
+      class: "utags_note_popover_edit",
+      textContent: i2("note.edit"),
+      onclick(event) {
+        event.preventDefault()
+        event.stopPropagation()
+        hideNotePopover(true)
+        void openTagAndNotePrompt({
+          key: entry.key,
+          focusNote: true,
+        })
+      },
+    })
+    addElement2(pop, "div", {
+      class: "utags_note_popover_body",
+      textContent: entry.note,
+    })
+    const metaBox = addElement2(pop, "div", {
+      class: "utags_note_popover_meta",
+    })
+    const timeText = formatTimestamp(entry.updated)
+    if (timeText) {
+      addElement2(metaBox, "div", {
+        class: "utags_note_popover_time",
+        textContent: "".concat(i2("note.updatedAt"), ": ").concat(timeText),
+      })
+    }
+    if (entry.sourceUrl) {
+      const sourceLine = addElement2(metaBox, "div", {
+        class: "utags_note_popover_source",
+      })
+      addElement2(sourceLine, "span", {
+        textContent: "".concat(i2("note.source"), ": "),
+      })
+      addElement2(sourceLine, "a", {
+        href: entry.sourceUrl,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        title: entry.sourceUrl,
+        textContent: entry.sourceTitle || entry.sourceUrl,
+      })
+    }
+    pop.style.display = "block"
+    pop.style.visibility = "hidden"
+    const rect = anchor.getBoundingClientRect()
+    const popRect = pop.getBoundingClientRect()
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    let left = rect.left
+    if (left + popRect.width > vw - 12) {
+      left = Math.max(12, vw - popRect.width - 12)
+    }
+    let top2 = rect.bottom + 6
+    if (top2 + popRect.height > vh - 12) {
+      top2 = Math.max(12, rect.top - popRect.height - 6)
+    }
+    pop.style.left = "".concat(Math.round(left), "px")
+    pop.style.top = "".concat(Math.round(top2), "px")
+    pop.style.visibility = "visible"
+  }
+  function highlightAndScrollToTarget(element) {
+    const scrollTarget =
+      element.previousElementSibling instanceof HTMLElement
+        ? element.previousElementSibling
+        : element
+    scrollTarget.scrollIntoView({ behavior: "smooth", block: "center" })
+    scrollTarget.classList.add("utags_note_flash_highlight")
+    element.classList.add("utags_note_flash_highlight")
+    globalThis.setTimeout(() => {
+      scrollTarget.classList.remove("utags_note_flash_highlight")
+      element.classList.remove("utags_note_flash_highlight")
+    }, 1800)
+  }
+  function ensurePillButton() {
+    if (pillButton && pillButton.isConnected) {
+      return pillButton
+    }
+    pillButton = addElement2(doc.documentElement, "button", {
+      id: "utags_note_pill",
+      type: "button",
+      class: "utags_note_pill",
+      "data-utags_exclude": "",
+      style: "display: none;",
+      onclick(event) {
+        event.preventDefault()
+        event.stopPropagation()
+        toggleNoteDrawer()
+      },
+    })
+    return pillButton
+  }
+  function ensureDrawerContainer() {
+    if (drawerContainer && drawerContainer.isConnected) {
+      return drawerContainer
+    }
+    drawerContainer = addElement2(doc.documentElement, "div", {
+      id: "utags_note_drawer",
+      class: "utags_note_drawer",
+      "data-utags_exclude": "",
+      style: "display: none;",
+    })
+    return drawerContainer
+  }
+  function renderDrawerContent() {
+    const drawer = ensureDrawerContainer()
+    drawer.textContent = ""
+    const header = addElement2(drawer, "div", {
+      class: "utags_note_drawer_header",
+    })
+    addElement2(header, "span", {
+      class: "utags_note_drawer_title",
+      textContent: "\u{1F4DD} "
+        .concat(i2("note.drawerTitle"), " (")
+        .concat(currentEntries.length, ")"),
+    })
+    addElement2(header, "button", {
+      type: "button",
+      class: "utags_note_drawer_close",
+      textContent: i2("note.close"),
+      onclick(event) {
+        event.preventDefault()
+        event.stopPropagation()
+        toggleNoteDrawer(false)
+      },
+    })
+    const list = addElement2(drawer, "div", {
+      class: "utags_note_drawer_list",
+    })
+    for (const entry of currentEntries) {
+      const row = addElement2(list, "div", {
+        class: "utags_note_drawer_item",
+        onclick(event) {
+          const target = event.target
+          if (target.closest("a, button")) {
+            return
+          }
+          const connectedEls = entry.elements.filter((el2) => el2.isConnected)
+          if (connectedEls.length === 0) {
+            return
+          }
+          const el = connectedEls[entry.cursor % connectedEls.length]
+          entry.cursor = (entry.cursor + 1) % connectedEls.length
+          highlightAndScrollToTarget(el)
+        },
+      })
+      const left = addElement2(row, "div", {
+        class: "utags_note_drawer_item_main",
+      })
+      const topLine = addElement2(left, "div", {
+        class: "utags_note_drawer_item_top",
+      })
+      addElement2(topLine, "span", {
+        class: "utags_note_drawer_num",
+        textContent: "#".concat(entry.index),
+      })
+      addElement2(topLine, "span", {
+        class: "utags_note_drawer_name",
+        textContent: entry.title,
+        title: entry.key,
+      })
+      if (entry.elements.length > 1) {
+        addElement2(topLine, "span", {
+          class: "utags_note_drawer_count",
+          textContent: i2("note.occurrences").replace(
+            "{count}",
+            String(entry.elements.length)
+          ),
+        })
+      }
+      addElement2(left, "div", {
+        class: "utags_note_drawer_text",
+        textContent: entry.note,
+      })
+      if (entry.sourceUrl) {
+        const srcLine = addElement2(left, "div", {
+          class: "utags_note_drawer_source",
+        })
+        addElement2(srcLine, "span", {
+          textContent: "".concat(i2("note.source"), ": "),
+        })
+        addElement2(srcLine, "a", {
+          href: entry.sourceUrl,
+          target: "_blank",
+          rel: "noopener noreferrer",
+          title: entry.sourceUrl,
+          textContent: entry.sourceTitle || entry.sourceUrl,
+        })
+      }
+      const actions = addElement2(row, "div", {
+        class: "utags_note_drawer_item_actions",
+      })
+      addElement2(actions, "button", {
+        type: "button",
+        class: "utags_note_drawer_edit",
+        textContent: i2("note.edit"),
+        onclick(event) {
+          event.preventDefault()
+          event.stopPropagation()
+          void openTagAndNotePrompt({
+            key: entry.key,
+            focusNote: true,
+          })
+        },
+      })
+    }
+  }
+  function toggleNoteDrawer(forceState) {
+    if (currentEntries.length === 0) {
+      isDrawerOpen = false
+      if (drawerContainer) {
+        drawerContainer.style.display = "none"
+      }
+      return
+    }
+    isDrawerOpen = typeof forceState === "boolean" ? forceState : !isDrawerOpen
+    const drawer = ensureDrawerContainer()
+    if (isDrawerOpen) {
+      renderDrawerContent()
+      drawer.style.display = "flex"
+    } else {
+      drawer.style.display = "none"
+    }
+  }
+  function updatePillAndDrawer() {
+    if (currentEntries.length === 0) {
+      if (pillButton) {
+        pillButton.style.display = "none"
+      }
+      if (drawerContainer) {
+        drawerContainer.style.display = "none"
+        isDrawerOpen = false
+      }
+      return
+    }
+    const pill = ensurePillButton()
+    pill.textContent = "\u{1F4DD} "
+      .concat(i2("note.drawerButton"), " (")
+      .concat(currentEntries.length, ")")
+    pill.style.display = "inline-flex"
+    if (isDrawerOpen) {
+      renderDrawerContent()
+      const drawer = ensureDrawerContainer()
+      drawer.style.display = "flex"
+    }
+  }
+  function refreshPageNotesSummary() {
+    var _a2, _b, _c, _d, _e, _f, _g, _h, _i
+    const byKey = /* @__PURE__ */ new Map()
+    for (const utagsUl of getAllRegisteredUtagsUls()) {
+      if (!utagsUl.isConnected) {
+        continue
+      }
+      const key = utagsUl.dataset.utags_key
+      if (!key) {
+        continue
+      }
+      const bookmark = getBookmark(key)
+      const note =
+        ((_b = (_a2 = bookmark.meta) == null ? void 0 : _a2.note) == null
+          ? void 0
+          : _b.trim()) || ""
+      if (!note) {
+        continue
+      }
+      let entry = byKey.get(key)
+      if (!entry) {
+        const prev = currentEntriesMap.get(key)
+        const index = getOrAssignNoteIndex(key)
+        const prevSiblingText = (
+          ((_c = utagsUl.previousElementSibling) == null
+            ? void 0
+            : _c.textContent) || ""
+        ).trim()
+        const displayTitle =
+          ((_e = (_d = bookmark.meta) == null ? void 0 : _d.title) == null
+            ? void 0
+            : _e.trim()) ||
+          prevSiblingText.slice(0, 60) ||
+          key
+        entry = {
+          index,
+          key,
+          title: displayTitle,
+          note,
+          tags: bookmark.tags || [],
+          sourceUrl: (_f = bookmark.meta) == null ? void 0 : _f.sourceUrl,
+          sourceTitle: (_g = bookmark.meta) == null ? void 0 : _g.sourceTitle,
+          updated:
+            ((_h = bookmark.meta) == null ? void 0 : _h.updated) ||
+            ((_i = bookmark.meta) == null ? void 0 : _i.created),
+          elements: [],
+          cursor: prev ? prev.cursor : 0,
+        }
+        byKey.set(key, entry)
+      }
+      entry.elements.push(utagsUl)
+    }
+    const sorted = [...byKey.values()].sort((a, b) => a.index - b.index)
+    currentEntries = sorted
+    currentEntriesMap = byKey
+    updatePillAndDrawer()
+  }
+  function scheduleRefreshPageNotesSummary() {
+    if (refreshTimer !== void 0) {
+      return
+    }
+    refreshTimer = globalThis.setTimeout(() => {
+      refreshTimer = void 0
+      refreshPageNotesSummary()
+    }, 120)
+  }
+  var X_SYSTEM_PATHS = /* @__PURE__ */ new Set([
+    "home",
+    "explore",
+    "notifications",
+    "messages",
+    "tos",
+    "privacy",
+    "settings",
+    "search",
+    "compose",
+    "i",
+    "intent",
+    "login",
+    "logout",
+    "signup",
+    "hashtag",
+  ])
+  function parseHotkeyString(raw) {
+    if (!raw || typeof raw !== "string") {
+      return void 0
+    }
+    const parts = raw
+      .split("+")
+      .map((p) => p.trim())
+      .filter(Boolean)
+    if (parts.length === 0) {
+      return void 0
+    }
+    let alt = false
+    let meta = false
+    let ctrl = false
+    let shift = false
+    let code = ""
+    for (const part of parts) {
+      const lower = part.toLowerCase()
+      if (
+        lower === "option" ||
+        lower === "opt" ||
+        lower === "alt" ||
+        lower === "\u2325"
+      ) {
+        alt = true
+      } else if (
+        lower === "command" ||
+        lower === "cmd" ||
+        lower === "meta" ||
+        lower === "super" ||
+        lower === "\u2318"
+      ) {
+        meta = true
+      } else if (
+        lower === "control" ||
+        lower === "ctrl" ||
+        lower === "\u2303"
+      ) {
+        ctrl = true
+      } else if (lower === "shift" || lower === "\u21E7") {
+        shift = true
+      } else if (/^[0-9]$/.test(lower)) {
+        code = "Digit".concat(lower)
+      } else if (/^digit[0-9]$/.test(lower)) {
+        code = "Digit".concat(lower.slice(5))
+      } else if (/^[a-z]$/.test(lower)) {
+        code = "Key".concat(lower.toUpperCase())
+      } else if (/^key[a-z]$/.test(lower)) {
+        code = "Key".concat(lower.slice(3).toUpperCase())
+      } else if (/^f([1-9]|1[0-2])$/.test(lower)) {
+        code = lower.toUpperCase()
+      } else {
+        code = part
+      }
+    }
+    if (!code) {
+      return void 0
+    }
+    if (!alt && !meta && !ctrl) {
+      return void 0
+    }
+    return { alt, meta, ctrl, shift, code }
+  }
+  function matchesHotkeyEvent(event, parsed) {
+    if (!parsed) {
+      return false
+    }
+    return (
+      event.altKey === parsed.alt &&
+      event.metaKey === parsed.meta &&
+      event.ctrlKey === parsed.ctrl &&
+      event.shiftKey === parsed.shift &&
+      event.code === parsed.code
+    )
+  }
+  function isEditableElement(target) {
+    if (!(target instanceof HTMLElement)) {
+      return false
+    }
+    if (target.isContentEditable) {
+      return true
+    }
+    const tag = target.tagName
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+      return true
+    }
+    return Boolean(target.closest('[contenteditable="true"], [role="textbox"]'))
+  }
+  var _a
+  function escapeAttrValue(val) {
+    var _a2
+    if (
+      typeof ((_a2 = globalThis.CSS) == null ? void 0 : _a2.escape) ===
+      "function"
+    ) {
+      return globalThis.CSS.escape(val)
+    }
+    return val.replaceAll(
+      /["\\]/g,
+      String.raw(_a || (_a = __template(["$&"], ["\\$&"])))
+    )
+  }
+  function extractXhsUserIdFromHref(href) {
+    if (!href) {
+      return void 0
+    }
+    const match = /\/user\/profile\/([a-zA-Z0-9]+)/.exec(href)
+    return match ? match[1] : void 0
+  }
+  function findXhsPostAuthor(docRef) {
+    const authorSelectors = [
+      '#noteContainer .author-container a.name[href*="/user/profile/"]',
+      '.note-detail-mask .author-container a.name[href*="/user/profile/"]',
+      '.author-container .author-wrapper a.name[href*="/user/profile/"]',
+      '.author-container a.name[href*="/user/profile/"]',
+      '#noteContainer .author-container a[href*="/user/profile/"]',
+      '.note-detail-mask .author-container a[href*="/user/profile/"]',
+      '.author-container a[href*="/user/profile/"]',
+    ]
+    for (const selector of authorSelectors) {
+      const link = $(selector, docRef)
+      if (!link) {
+        continue
+      }
+      const userId = extractXhsUserIdFromHref(link.getAttribute("href"))
+      if (!userId) {
+        continue
+      }
+      let name = (link.textContent || "").trim()
+      if (!name) {
+        const container = link.closest(".author-container")
+        const nameNode = container ? $(".username, .name", container) : void 0
+        name = ((nameNode == null ? void 0 : nameNode.textContent) || "").trim()
+      }
+      return { userId, name: name || userId }
+    }
+    return void 0
+  }
+  function resolveProfileTargetFromUrl(urlStr, docRef = document) {
+    let url
+    try {
+      url = new URL(urlStr)
+    } catch (e) {
+      return void 0
+    }
+    const hostname2 = url.hostname.toLowerCase()
+    if (
+      hostname2 === "www.xiaohongshu.com" ||
+      hostname2.endsWith(".xiaohongshu.com")
+    ) {
+      const isPostPath =
+        /^\/explore\/[a-zA-Z0-9]+/.test(url.pathname) ||
+        /^\/discovery\/item\/[a-zA-Z0-9]+/.test(url.pathname) ||
+        /^\/search_result\/[a-zA-Z0-9]+/.test(url.pathname) ||
+        /^\/user\/profile\/[a-zA-Z0-9]+\/[a-zA-Z0-9]+/.test(url.pathname)
+      const hasNoteDetailDom = Boolean(
+        $(
+          "#noteContainer .author-container, .note-detail-mask .author-container",
+          docRef
+        )
+      )
+      if (isPostPath || hasNoteDetailDom) {
+        const author = findXhsPostAuthor(docRef)
+        if (author) {
+          const key2 = "https://www.xiaohongshu.com/user/profile/".concat(
+            author.userId
+          )
+          const existingButton2 = $(
+            '.author-container button[data-utags_key="'
+              .concat(escapeAttrValue(key2), '"], button[data-utags_key="')
+              .concat(escapeAttrValue(key2), '"]'),
+            docRef
+          )
+          return {
+            site: "xiaohongshu",
+            key: key2,
+            meta: {
+              type: "user",
+              title: author.name,
+            },
+            existingButton: existingButton2,
+          }
+        }
+      }
+      const match = /^\/user\/profile\/([a-zA-Z0-9]+)/.exec(url.pathname)
+      if (!match) {
+        return void 0
+      }
+      const userId = match[1]
+      const key = "https://www.xiaohongshu.com/user/profile/".concat(userId)
+      const nameEl = $(".user-info .user-name", docRef)
+      const nameText = (
+        (nameEl == null ? void 0 : nameEl.textContent) || ""
+      ).trim()
+      const titleFallback = (docRef.title || "")
+        .replace(/\s*[-–—]\s*小红书.*$/i, "")
+        .trim()
+      const existingButton = $(
+        'button[data-utags_key="'.concat(escapeAttrValue(key), '"]'),
+        docRef
+      )
+      return {
+        site: "xiaohongshu",
+        key,
+        meta: {
+          type: "user",
+          title: nameText || titleFallback || userId,
+        },
+        existingButton,
+      }
+    }
+    if (
+      hostname2 === "x.com" ||
+      hostname2 === "twitter.com" ||
+      hostname2 === "www.x.com" ||
+      hostname2 === "www.twitter.com"
+    ) {
+      const segments = url.pathname.split("/").filter(Boolean)
+      if (segments.length === 0) {
+        return void 0
+      }
+      const handle = segments[0]
+      if (
+        !/^\w{1,30}$/.test(handle) ||
+        X_SYSTEM_PATHS.has(handle.toLowerCase())
+      ) {
+        return void 0
+      }
+      const secondSegment = (segments[1] || "").toLowerCase()
+      const isProfilePage =
+        segments.length === 1 ||
+        ["with_replies", "highlights", "articles", "media", "likes"].includes(
+          secondSegment
+        )
+      const isPostPage =
+        segments.length >= 3 &&
+        secondSegment === "status" &&
+        /^\d+$/.test(segments[2])
+      if (!isProfilePage && !isPostPage) {
+        return void 0
+      }
+      const key = "https://x.com/".concat(handle)
+      let displayTitle = "@".concat(handle)
+      if (isProfilePage) {
+        const userNameContainer = $('[data-testid="UserName"]', docRef)
+        if (userNameContainer) {
+          const spans = $$("span", userNameContainer)
+          const firstText = spans
+            .map((s) => (s.textContent || "").trim())
+            .find((t) => t && !t.startsWith("@"))
+          if (firstText) {
+            displayTitle = "".concat(firstText, " (@").concat(handle, ")")
+          }
+        }
+      } else if (isPostPage) {
+        const lowerHandle = "@".concat(handle.toLowerCase())
+        const containers = $$('[data-testid="User-Name"]', docRef)
+        for (const container of containers) {
+          const texts = $$("span", container)
+            .map((s) => (s.textContent || "").trim())
+            .filter(Boolean)
+          if (texts.some((t) => t.toLowerCase() === lowerHandle)) {
+            const firstText = texts.find(
+              (t) => !t.startsWith("@") && t !== "\xB7"
+            )
+            if (firstText) {
+              displayTitle = "".concat(firstText, " (@").concat(handle, ")")
+            }
+            break
+          }
+        }
+      }
+      const existingButton = $(
+        'button[data-utags_key="'.concat(escapeAttrValue(key), '"]'),
+        docRef
+      )
+      return {
+        site: "x",
+        key,
+        meta: {
+          type: "user",
+          title: displayTitle,
+        },
+        existingButton,
+      }
+    }
+    return void 0
+  }
+  function registerCustomHotkeys(eventManager2, onPromptSaved) {
+    const handler = (event) => {
+      if (event.defaultPrevented || isPromptOpen()) {
+        return
+      }
+      if (isEditableElement(event.target)) {
+        return
+      }
+      const drawerHotkey = parseHotkeyString(
+        getSettingsValue("hotkeyNoteDrawer") || "Option+0"
+      )
+      if (matchesHotkeyEvent(event, drawerHotkey)) {
+        event.preventDefault()
+        event.stopPropagation()
+        event.stopImmediatePropagation()
+        toggleNoteDrawer()
+        return
+      }
+      const profileTarget = resolveProfileTargetFromUrl(location.href)
+      if (!profileTarget) {
+        return
+      }
+      const settingKey =
+        profileTarget.site === "xiaohongshu"
+          ? "hotkeyXiaohongshuProfile"
+          : "hotkeyXProfile"
+      const fallbackHotkey =
+        profileTarget.site === "xiaohongshu" ? "Option+1" : "Option+2"
+      const profileHotkey = parseHotkeyString(
+        getSettingsValue(settingKey) || fallbackHotkey
+      )
+      if (!matchesHotkeyEvent(event, profileHotkey)) {
+        return
+      }
+      event.preventDefault()
+      event.stopPropagation()
+      event.stopImmediatePropagation()
+      const existingBtn = profileTarget.existingButton
+      let meta = profileTarget.meta
+      if (existingBtn == null ? void 0 : existingBtn.dataset.utags_meta) {
+        try {
+          meta = __spreadValues(
+            __spreadValues({}, profileTarget.meta),
+            JSON.parse(existingBtn.dataset.utags_meta)
+          )
+        } catch (e) {}
+      }
+      void openTagAndNotePrompt({
+        key: profileTarget.key,
+        meta,
+        returnFocusTo: existingBtn,
+        onSaved: onPromptSaved,
+      })
+    }
+    eventManager2.addEventListener(document, "keydown", handler, true)
+  }
+  var mergeData = async () => ({ numberOfLinks: 0, numberOfTags: 0 })
+  async function outputData() {
+    if (
+      /^(utags\.pipecraft\.net|localhost|127\.0\.0\.1)$/.test(location.hostname)
+    ) {
+      const urlMap = await getUrlMap()
+      const textarea = createElement("textarea")
+      textarea.id = "utags_output"
+      textarea.setAttribute("style", "display:none")
+      textarea.value = JSON.stringify(urlMap)
+      doc.body.append(textarea)
+      textarea.addEventListener("click", async () => {
+        if (textarea.dataset.utags_type === "export") {
+          const urlMap2 = await getUrlMap()
+          const sortedBookmarks = Object.fromEntries(
+            normalizeBookmarkData(sortBookmarks(Object.entries(urlMap2)))
+          )
+          textarea.value = JSON.stringify(sortedBookmarks)
+          textarea.dataset.utags_type = "export_done"
+          textarea.click()
+        } else if (textarea.dataset.utags_type === "import") {
+          const data = textarea.value
+          try {
+            const result = await mergeData()
+            textarea.value = JSON.stringify(result)
+            textarea.dataset.utags_type = "import_done"
+            textarea.click()
+          } catch (error) {
+            console.error(error)
+            textarea.value = JSON.stringify(error)
+            textarea.dataset.utags_type = "import_failed"
+            textarea.click()
+          }
+        }
+      })
+    }
+  }
   var lastShownArea
-  var isPromptShown = false
   function hideAllUtagsInArea(target) {
     const element = $(".utags_show_all")
     if (!element) {
@@ -4664,41 +5840,24 @@
             event.preventDefault()
             event.stopPropagation()
             event.stopImmediatePropagation()
-            if (!captainTag.dataset.utags_key || isPromptShown) {
+            if (!captainTag.dataset.utags_key || isPromptOpen()) {
               return
             }
-            isPromptShown = true
             setTimeout(async () => {
               const key = captainTag.dataset.utags_key
+              if (!key) {
+                return
+              }
               const tags = captainTag.dataset.utags_tags || ""
               const meta = captainTag.dataset.utags_meta
                 ? JSON.parse(captainTag.dataset.utags_meta)
                 : void 0
-              const myPrompt = getSettingsValue("useSimplePrompt")
-                ? simplePrompt
-                : advancedPrompt
-              const newTags = await myPrompt(i2("prompt.addTags"), tags)
-              isPromptShown = false
-              captainTag.focus()
-              if (key && newTags != void 0) {
-                const emojiTags3 = await getEmojiTags()
-                const newTagsArray = sortTags(
-                  filterTags(splitTags(newTags), TAG_VISITED),
-                  emojiTags3
-                )
-                if (
-                  tags.includes(TAG_VISITED) &&
-                  !newTags.includes(TAG_VISITED)
-                ) {
-                  removeVisited(key)
-                } else if (
-                  !tags.includes(TAG_VISITED) &&
-                  newTags.includes(TAG_VISITED)
-                ) {
-                  addVisited(key)
-                }
-                await saveTags(key, newTagsArray, meta)
-              }
+              await openTagAndNotePrompt({
+                key,
+                initialTags: tags,
+                meta,
+                returnFocusTo: captainTag,
+              })
             })
           } else if (textTag) {
             event.stopPropagation()
@@ -4899,10 +6058,10 @@
      * @returns True if tags are different from last update
      */
     hasTagsChanged(tags) {
-      var _a
+      var _a2
       const currentTagsString = (tags == null ? void 0 : tags.join(",")) || ""
       const lastTagsString =
-        ((_a = this.state.lastTags) == null ? void 0 : _a.join(",")) || ""
+        ((_a2 = this.state.lastTags) == null ? void 0 : _a2.join(",")) || ""
       return currentTagsString !== lastTagsString
     }
     /**
@@ -5052,7 +6211,7 @@
     requestIdleCallback(processScannedNodesIdle)
   }
   var content_default =
-    '#TOFIX_uFEFF{display:block}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul:not(.utags_ul)[data-utags_key],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ol:not(.utags_ul)[data-utags_key]{display:none !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity).utags_hide_all_tags:not(#utags_should_has_higher_specificity) .utags_ul,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity)[data-utags=off] .utags_ul{display:none !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) #utags_absolute_ul_container{position:absolute;top:-999px;height:0px;width:100%}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) #utags_absolute_ul_container .utags_ul{z-index:1}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) #utags_absolute_ul_container .utags_ul_0{object-position:200% 50%;--utags-notag-ul-disply: var(--utags-notag-ul-disply-5);--utags-notag-ul-height: var(--utags-notag-ul-height-5);--utags-notag-ul-position: var(--utags-notag-ul-position-5);--utags-notag-ul-top: var(--utags-notag-ul-top-5);--utags-notag-captain-tag-top: var(--utags-notag-captain-tag-top-5);--utags-notag-captain-tag-left: var(--utags-notag-captain-tag-left-5);--utags-captain-tag-background-color: var( --utags-captain-tag-background-color-overlap )}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) #utags_absolute_ul_container .utags_ul_1{object-position:200% 50%;position:absolute;top:-9999px;margin-top:0px !important;margin-left:0px !important;flex-wrap:nowrap !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul{box-sizing:border-box !important;display:inline-flex !important;flex-direction:row !important;flex-wrap:wrap !important;align-content:flex-start;justify-content:flex-start;overflow:visible;white-space:normal;list-style-type:none !important;margin:0 !important;padding:0 !important;vertical-align:text-bottom !important;line-height:normal !important;background-color:rgba(0,0,0,0);border:none !important;box-shadow:none !important;max-width:100% !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul>li{box-sizing:border-box !important;display:inline-flex !important;align-items:center !important;float:none !important;overflow:visible;width:unset !important;height:unset !important;border:none !important;padding:0 !important;margin:0 !important;vertical-align:top !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul>li:first-child .utags_text_tag{margin-left:3px !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul>li:last-child .utags_text_tag{margin-right:3px !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul>li::before,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul>li::after{content:none}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag{box-sizing:border-box !important;display:block !important;border:var(--utags-text-tag-border-width) solid var(--utags-text-tag-border-color);color:var(--utags-text-tag-color) !important;border-radius:3px !important;padding:1px 3px !important;margin:0 1px !important;font-size:var(--utags-text-tag-font-size) !important;font-family:var(--utags-text-tag-font-family) !important;letter-spacing:0 !important;line-height:1 !important;height:unset !important;width:unset !important;font-weight:normal !important;text-decoration:none !important;text-transform:none !important;text-align:center !important;text-shadow:none !important;text-indent:0 !important;min-width:unset !important;min-height:unset !important;max-width:unset !important;max-height:unset !important;background:unset !important;background-color:var(--utags-text-tag-background-color) !important;cursor:pointer;z-index:0;pointer-events:auto}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag:link,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag:link{cursor:pointer}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag]::before,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag]::before{content:attr(data-utags_tag);display:block;position:static;font-size:var(--utags-text-tag-font-size);line-height:1;height:unset;width:unset;max-width:var(--utags-text-tag-max-width);white-space:var(--utags-text-tag-white-space);overflow:hidden;text-overflow:ellipsis;border-radius:unset;border:unset;background:unset;margin:unset;padding:unset}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag]::after,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag]::after{display:none}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag][data-utags_tag_selectable]::before,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag][data-utags_tag_selectable]::before{display:none}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag=":visited"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag=":visited"]{height:var(--utags-visited-tag-size) !important;width:var(--utags-visited-tag-size) !important;border-radius:var(--utags-visited-tag-size) !important;--utags-text-tag-background-color: var( --utags-visited-tag-background-color );--utags-text-tag-border-color: var(--utags-visited-tag-background-color);--utags-text-tag-border-width: 0px;margin-left:2px !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag=":visited"]::before,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag=":visited"]::before{display:none}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_emoji_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_emoji_tag{--utags-text-tag-background-color: var( --utags-emoji-tag-background-color );--utags-text-tag-font-size: var(--utags-emoji-tag-font-size);--utags-text-tag-font-family: var(--utags-emoji-tag-font-family);--utags-text-tag-border-width: var(--utags-emoji-tag-border-width);--utags-text-tag-border-color: var(--utags-emoji-tag-border-color)}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag=\u2605],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag=\u2605\u2605],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag=\u2605\u2605\u2605],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag=\u2606],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag=\u2606\u2606],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag=\u2606\u2606\u2606],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag=\u2605],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag=\u2605\u2605],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag=\u2605\u2605\u2605],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag=\u2606],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag=\u2606\u2606],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag=\u2606\u2606\u2606]{--utags-text-tag-background-color: var(--utags-star-tag-background-color);--utags-text-tag-font-size: var(--utags-star-tag-font-size);--utags-text-tag-font-family: var(--utags-star-tag-font-family);--utags-text-tag-border-width: var(--utags-star-tag-border-width);--utags-text-tag-border-color: var(--utags-star-tag-border-color);--utags-text-tag-color: var(--utags-star-tag-color);padding:0 2px !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag2,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag2{width:var(--utags-captain-tag-size) !important;height:var(--utags-captain-tag-size) !important;padding:1px 0 0 1px !important;background:none !important;color:var(--utags-captain-tag-color) !important;border:none !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag::before,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag2::before,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag::before,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag2::before{content:none !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag svg,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag2 svg,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag svg,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag2 svg{fill:currentColor !important;vertical-align:-3px;margin:0 !important;padding:0 !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag *,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag2 *,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag *,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag2 *{color:inherit !important;fill:currentColor !important;width:unset;height:unset}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag{opacity:1%;position:absolute;top:var(--utags-notag-captain-tag-top, 0);left:var(--utags-notag-captain-tag-left, 0);padding:0 !important;margin:0 !important;width:4px !important;height:4px !important;font-size:1px !important;background-color:var(--utags-captain-tag-background-color) !important;transition:all 0s .3s !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag:hover,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag:focus,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag2:hover,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag2:focus,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag:hover,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag:focus,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag2:hover,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag2:focus{color:var(--utags-captain-tag-hover-color) !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul.utags_ul_0,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list.utags_ul_0{margin:0 !important;display:var(--utags-notag-ul-disply, inline) !important;float:var(--utags-notag-ul-float, none);height:var(--utags-notag-ul-height, unset);width:var(--utags-notag-ul-width, unset) !important;position:var(--utags-notag-ul-position, unset);top:var(--utags-notag-ul-top, unset)}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul.utags_ul_0>li,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list.utags_ul_0>li{position:relative !important;height:var(--utags-captain-tag-size) !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_captain_tag:focus,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags]:hover+.utags_ul .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_node_type=link]:hover+.utags_ul .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_fit_content]:hover .utags_ul .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul:hover .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul.utags_ul_active .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_show_all .utags_captain_tag{opacity:100%;width:calc(var(--utags-captain-tag-size) + 8px) !important;height:calc(var(--utags-captain-tag-size) + 8px) !important;padding:5px 4px 4px 5px !important;transition:all 0s .1s !important;z-index:90}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_hide_all .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_show_all .utags_captain_tag{transition:unset !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal{position:fixed;top:0;left:0;height:0;width:0;z-index:2147483647}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_modal_wrapper{position:fixed;display:flex;align-items:flex-start;justify-content:center;width:100%;inset:0px;padding-top:5vh;background-color:hsla(0,0%,100%,.1);z-index:2147483647}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_modal_content{box-sizing:border-box;display:flex;flex-direction:column;max-width:94%;max-height:100%;overflow:hidden;overflow:auto;color:#000;background-color:#fff !important;border-radius:5px;padding:14px;margin:0 auto;-webkit-box-shadow:0px 10px 39px 10px rgba(62,66,66,.22);-moz-box-shadow:0px 10px 39px 10px rgba(62,66,66,.22);box-shadow:0px 10px 39px 10px rgba(62,66,66,.22)}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_title{display:block;color:#000;margin-bottom:10px;font-size:14px}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_buttons_wrapper{display:flex;flex-direction:row;justify-content:end;padding:10px 0 10px 0}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_buttons_wrapper button{font-size:14px;height:32px;min-width:80px;font-weight:600;padding:0 8px;border-radius:2px;color:var(--utags-button-text-color);border:1px solid var(--utags-button-border-color);background-color:var(--utags-button-bg-color) !important;text-shadow:none;text-align:center;font-family:revert}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_buttons_wrapper button:hover{background-color:var(--utags-button-hover-bg-color);border-color:var(--utags-button-hover-border-color)}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_buttons_wrapper button:not(:first-child){margin-left:10px}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_buttons_wrapper button.utags_primary{--utags-button-text-color: var(--utags-action-button-text-color);--utags-button-bg-color: var(--utags-action-button-bg-color);--utags-button-border-color: var(--utags-action-button-border-color);--utags-button-hover-bg-color: var( --utags-action-button-hover-bg-color );--utags-button-hover-border-color: var( --utags-action-button-hover-border-color )}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_prompt input{-webkit-appearance:none;background-color:var(--utags-button-hover-bg-color);border:none;border-bottom:2px solid var(--utags-button-hover-bg-color);border-radius:4px;box-sizing:border-box;caret-color:var(--cr-input-focus-color);color:var(--cr-input-color);font-family:var(--utags-text-tag-font-family) !important;font-weight:inherit;line-height:inherit;min-height:var(--cr-input-min-height, auto);outline:0;padding-bottom:var(--cr-input-padding-bottom, 6px);padding-inline-end:var(--cr-input-padding-end, 8px);padding-inline-start:var(--cr-input-padding-start, 8px);padding-top:var(--cr-input-padding-top, 6px);text-align:left;text-overflow:ellipsis;width:100%;margin:0;font-size:12px}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_prompt input:focus,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_prompt input:focus-visible{outline:0;border-bottom:2px solid var(--utags-action-button-hover-border-color)}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_prompt .utags_link_settings{font-size:12px;text-decoration:underline;cursor:pointer;color:#374151}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_current_tags_wrapper{display:flex;justify-content:space-between}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_current_tags_wrapper .utags_button_copy{cursor:pointer;font-size:10px;line-height:1;height:18px;padding:0 6px;border-radius:2px;color:var(--utags-action-button-text-color);background-color:var(--utags-action-button-bg-color);border:1px solid var(--utags-action-button-border-color);text-shadow:none;text-align:center;font-family:revert}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) :not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_current_tags{list-style-type:none;margin:0;padding:0 0 10px 0 !important;display:flex !important;flex-direction:row;flex-wrap:wrap}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) :not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_current_tags:empty,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) :not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_current_tags:empty+button{display:none !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) :not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_current_tags li .utags_text_tag:hover{--utags-text-tag-color: #000;--utags-text-tag-border-color: #000;--utags-text-tag-background-color: unset;opacity:.5;text-decoration:line-through !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) :not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_current_tags li .utags_text_tag[data-utags_tag=":visited"]:hover{--utags-text-tag-background-color: var( --utags-visited-tag-background-color );--utags-text-tag-border-color: var(--utags-visited-tag-background-color);opacity:.3}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_list_wrapper{display:flex;justify-content:space-between;max-height:200px;overflow-y:auto}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list{flex-grow:1;list-style-type:none;margin:0;padding:10px 0 10px 0}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list:empty{display:none !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list:not(:first-child){margin-left:4px}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list::before{content:attr(data-utags_list_name);position:sticky;z-index:1;top:0;display:block;font-size:12px;font-weight:600;text-align:left;padding:0 8px 0 8px;cursor:default;background-color:#f8fafe}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list li{box-sizing:border-box;cursor:pointer;font-size:12px;height:18px;display:flex;align-items:center;padding:0 8px 0 8px;margin:0;max-width:150px;overflow:hidden;text-overflow:ellipsis}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list li.utags_active,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list li.utags_active2{background-color:#fef2f2}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--utags-text-tag-font-family) !important;font-size:12px;line-height:1}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list.utags_emoji_list li span{font-family:var(--utags-emoji-tag-font-family) !important;line-height:unset !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list .utags_text_tag::before{display:none !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list.utags_disable_tag_style .utags_text_tag{--utags-text-tag-color: #000;--utags-text-tag-border-width: 0;--utags-text-tag-border-color: unset;--utags-text-tag-background-color: #ffffff00 !important;--utags-text-tag-font-size: 12px}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) #utags_current_page_link_container{position:absolute;top:-100px;right:100px;z-index:1000;background-color:#bdbdbd;padding:4px 8px;border-radius:4px}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) #utags_current_page_link_container a{display:inline}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) #utags_current_page_link_container a+.utags_ul_01{object-position:200% 50%;--utags-notag-ul-disply: var(--utags-notag-ul-disply-5);--utags-notag-ul-height: var(--utags-notag-ul-height-5);--utags-notag-ul-position: var(--utags-notag-ul-position-5);--utags-notag-ul-top: var(--utags-notag-ul-top-5);--utags-notag-captain-tag-top: var(--utags-notag-captain-tag-top-5);--utags-notag-captain-tag-left: var(--utags-notag-captain-tag-left-5);--utags-captain-tag-background-color: var( --utags-captain-tag-background-color-overlap )}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) #utags_current_page_link_container a+.utags_ul_11{object-position:0% 200%;position:absolute;top:-9999px;z-index:100;margin-top:18px !important;margin-left:0px !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) textarea[data-key=customStyleValue]{height:250px}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) textarea[data-key^=customStyleValue_]{height:250px}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node]{transition:opacity .1s ease-in}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u6807\u9898\u515A,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u6A19\u984C\u9EE8,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u63A8\u5E7F,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u63A8\u5EE3,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u65E0\u804A,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5FFD\u7565,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",ignore,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",clickbait,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",promotion,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",sb,"]{opacity:10%}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5DF2\u9605,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5DF2\u95B1,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5DF2\u8B80,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5DF2\u8BFB,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u65B0\u7528\u6237,"]{opacity:50%}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",hide,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u9690\u85CF,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u96B1\u85CF,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5C4F\u853D,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5C01\u9396,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u4E0D\u518D\u663E\u793A,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",block,"]{opacity:5%;display:none}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u2605,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u2605\u2605,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u2605\u2605\u2605,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u2606,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u2606\u2606,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u2606\u2606\u2606,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",!"]{opacity:100% !important;display:var(--utags-list-node-display) !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u70ED\u95E8,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u6536\u85CF,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u91CD\u8981,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5173\u6CE8,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u95DC\u6CE8,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u7A0D\u540E\u9605\u8BFB,"]{background-image:linear-gradient(to right, rgba(255, 255, 255, 0), #fefce8) !important;opacity:100% !important;display:var(--utags-list-node-display) !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u70ED\u95E8,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u6536\u85CF,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u91CD\u8981,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5173\u6CE8,"]{background-image:linear-gradient(to right, rgba(255, 255, 255, 0), #fef2f2) !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node]:hover{opacity:100% !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_other="1"]+ul.utags_ul .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_other="1"]+ul.utags_ul .utags_captain_tag2{color:#ff0 !important}[data-utags-visited="4"] [data-utags_list_node*=",:visited,"] [data-utags_condition_node][data-utags_visited="1"]{color:var(--utags-visited-title-color) !important}[data-utags-visited="2"] [data-utags_list_node*=",:visited,"]{opacity:var(--utags-visited-opacity)}[data-utags-visited="3"] [data-utags_list_node*=",:visited,"]{opacity:5%;display:none}.utags_no_hide [data-utags_list_node*=","]{display:var(--utags-list-node-display) !important}.utags_no_opacity_effect [data-utags_list_node*=","]{opacity:100% !important}textarea[data-key=emojiTags]{font-family:var(--utags-text-tag-font-family)}:root{--utags-list-node-display: block;--utags-captain-tag-background-color: #ffffffb3;--utags-captain-tag-background-color-overlap: #ffffffdd;--utags-captain-tag-color: #ff6361;--utags-captain-tag-hover-color: #256cf1;--utags-captain-tag-size: 14px;--utags-text-tag-color: red;--utags-text-tag-border-color: red;--utags-text-tag-background-color: unset;--utags-text-tag-font-size: 10px;--utags-text-tag-border-width: 1px;--utags-text-tag-max-width: 90px;--utags-text-tag-white-space: nowrap;--utags-text-tag-font-family: "helvetica neue", "Helvetica", "microsoft yahei", "Arial", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "noto color emoji", "android emoji", "emojisymbols", "emojione mozilla", "twemoji mozilla", "Segoe UI", "Noto Sans";--utags-emoji-tag-border-color: #fff0;--utags-emoji-tag-background-color: #fff0;--utags-emoji-tag-font-size: 12px;--utags-emoji-tag-border-width: 0;--utags-emoji-tag-font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "noto color emoji", "android emoji", "emojisymbols", "emojione mozilla", "twemoji mozilla", "Segoe UI", "Noto Sans";--utags-star-tag-color: #ffd700;--utags-star-tag-border-color: #fff0;--utags-star-tag-background-color: #fff0;--utags-star-tag-font-size: 14px;--utags-star-tag-border-width: 0;--utags-star-tag-font-family: "helvetica neue", "Helvetica", "microsoft yahei", "Arial", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "noto color emoji", "android emoji", "emojisymbols", "emojione mozilla", "twemoji mozilla", "Segoe UI", "Noto Sans";--utags-visited-tag-background-color: #bdbdbd;--utags-visited-tag-size: 11px;--utags-visited-title-color: #aaa;--utags-visited-opacity: 10%;--utags-button-text-color: #1a73e8;--utags-button-bg-color: #ffffff;--utags-button-border-color: #dadce0;--utags-button-hover-bg-color: #4285f40a;--utags-button-hover-border-color: #d2e3fc;--utags-action-button-text-color: #ffffff;--utags-action-button-bg-color: #1a73e8;--utags-action-button-border-color: #1a73e8;--utags-action-button-hover-bg-color: #1a73e8e6;--utags-action-button-hover-border-color: #1a73e8e6;--utags-notag-ul-disply-1: inline;--utags-notag-ul-float-1: none;--utags-notag-ul-height-1: unset;--utags-notag-ul-width-1: unset;--utags-notag-ul-position-1: unset;--utags-notag-ul-top-1: unset;--utags-notag-captain-tag-top-1: 0;--utags-notag-captain-tag-left-1: 0;--utags-notag-ul-disply-2: block;--utags-notag-ul-height-2: 0;--utags-notag-ul-width-2: 0;--utags-notag-ul-position-2: unset;--utags-notag-ul-top-2: unset;--utags-notag-captain-tag-top-2: -22px;--utags-notag-captain-tag-left-2: -4px;--utags-notag-ul-disply-3: block;--utags-notag-ul-height-3: 0;--utags-notag-ul-width-3: 0;--utags-notag-ul-position-3: absolute;--utags-notag-ul-top-3: 0;--utags-notag-captain-tag-top-3: 0;--utags-notag-captain-tag-left-3: -4px;--utags-notag-ul-disply-4: block;--utags-notag-ul-height-4: 0;--utags-notag-ul-width-4: 0;--utags-notag-ul-position-4: absolute;--utags-notag-ul-top-4: unset;--utags-notag-captain-tag-top-4: 0;--utags-notag-captain-tag-left-4: -4px;--utags-notag-ul-disply-5: block;--utags-notag-ul-height-5: 0;--utags-notag-ul-width-5: 0;--utags-notag-ul-position-5: absolute;--utags-notag-ul-top-5: -9999px;--utags-notag-captain-tag-top-5: 0;--utags-notag-captain-tag-left-5: -4px;--utags-notag-ul-disply: var(--utags-notag-ul-disply-1);--utags-notag-ul-float: var(--utags-notag-ul-float-1);--utags-notag-ul-height: var(--utags-notag-ul-height-1);--utags-notag-ul-width: var(--utags-notag-ul-width-1);--utags-notag-ul-position: var(--utags-notag-ul-position-1);--utags-notag-ul-top: var(--utags-notag-ul-top-1);--utags-notag-captain-tag-top: var(--utags-notag-captain-tag-top-1);--utags-notag-captain-tag-left: var(--utags-notag-captain-tag-left-1)}table{--utags-list-node-display: table-row-group}[data-utags_darkmode="1"]{--utags-visited-title-color: #666}'
+    '#TOFIX_uFEFF{display:block}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul:not(.utags_ul)[data-utags_key],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ol:not(.utags_ul)[data-utags_key]{display:none !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity).utags_hide_all_tags:not(#utags_should_has_higher_specificity) .utags_ul,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity)[data-utags=off] .utags_ul{display:none !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) #utags_absolute_ul_container{position:absolute;top:-999px;height:0px;width:100%}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) #utags_absolute_ul_container .utags_ul{z-index:1}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) #utags_absolute_ul_container .utags_ul_0{object-position:200% 50%;--utags-notag-ul-disply: var(--utags-notag-ul-disply-5);--utags-notag-ul-height: var(--utags-notag-ul-height-5);--utags-notag-ul-position: var(--utags-notag-ul-position-5);--utags-notag-ul-top: var(--utags-notag-ul-top-5);--utags-notag-captain-tag-top: var(--utags-notag-captain-tag-top-5);--utags-notag-captain-tag-left: var(--utags-notag-captain-tag-left-5);--utags-captain-tag-background-color: var( --utags-captain-tag-background-color-overlap )}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) #utags_absolute_ul_container .utags_ul_1{object-position:200% 50%;position:absolute;top:-9999px;margin-top:0px !important;margin-left:0px !important;flex-wrap:nowrap !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul{box-sizing:border-box !important;display:inline-flex !important;flex-direction:row !important;flex-wrap:wrap !important;align-content:flex-start;justify-content:flex-start;overflow:visible;white-space:normal;list-style-type:none !important;margin:0 !important;padding:0 !important;vertical-align:text-bottom !important;line-height:normal !important;background-color:rgba(0,0,0,0);border:none !important;box-shadow:none !important;max-width:100% !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul>li{box-sizing:border-box !important;display:inline-flex !important;align-items:center !important;float:none !important;overflow:visible;width:unset !important;height:unset !important;border:none !important;padding:0 !important;margin:0 !important;vertical-align:top !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul>li:first-child .utags_text_tag{margin-left:3px !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul>li:last-child .utags_text_tag{margin-right:3px !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul>li::before,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul>li::after{content:none}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag{box-sizing:border-box !important;display:block !important;border:var(--utags-text-tag-border-width) solid var(--utags-text-tag-border-color);color:var(--utags-text-tag-color) !important;border-radius:3px !important;padding:1px 3px !important;margin:0 1px !important;font-size:var(--utags-text-tag-font-size) !important;font-family:var(--utags-text-tag-font-family) !important;letter-spacing:0 !important;line-height:1 !important;height:unset !important;width:unset !important;font-weight:normal !important;text-decoration:none !important;text-transform:none !important;text-align:center !important;text-shadow:none !important;text-indent:0 !important;min-width:unset !important;min-height:unset !important;max-width:unset !important;max-height:unset !important;background:unset !important;background-color:var(--utags-text-tag-background-color) !important;cursor:pointer;z-index:0;pointer-events:auto}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag:link,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag:link{cursor:pointer}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag]::before,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag]::before{content:attr(data-utags_tag);display:block;position:static;font-size:var(--utags-text-tag-font-size);line-height:1;height:unset;width:unset;max-width:var(--utags-text-tag-max-width);white-space:var(--utags-text-tag-white-space);overflow:hidden;text-overflow:ellipsis;border-radius:unset;border:unset;background:unset;margin:unset;padding:unset}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag]::after,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag]::after{display:none}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag][data-utags_tag_selectable]::before,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag][data-utags_tag_selectable]::before{display:none}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag=":visited"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag=":visited"]{height:var(--utags-visited-tag-size) !important;width:var(--utags-visited-tag-size) !important;border-radius:var(--utags-visited-tag-size) !important;--utags-text-tag-background-color: var( --utags-visited-tag-background-color );--utags-text-tag-border-color: var(--utags-visited-tag-background-color);--utags-text-tag-border-width: 0px;margin-left:2px !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag=":visited"]::before,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag=":visited"]::before{display:none}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_emoji_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_emoji_tag{--utags-text-tag-background-color: var( --utags-emoji-tag-background-color );--utags-text-tag-font-size: var(--utags-emoji-tag-font-size);--utags-text-tag-font-family: var(--utags-emoji-tag-font-family);--utags-text-tag-border-width: var(--utags-emoji-tag-border-width);--utags-text-tag-border-color: var(--utags-emoji-tag-border-color)}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag=\u2605],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag=\u2605\u2605],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag=\u2605\u2605\u2605],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag=\u2606],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag=\u2606\u2606],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_text_tag[data-utags_tag=\u2606\u2606\u2606],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag=\u2605],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag=\u2605\u2605],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag=\u2605\u2605\u2605],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag=\u2606],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag=\u2606\u2606],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_text_tag[data-utags_tag=\u2606\u2606\u2606]{--utags-text-tag-background-color: var(--utags-star-tag-background-color);--utags-text-tag-font-size: var(--utags-star-tag-font-size);--utags-text-tag-font-family: var(--utags-star-tag-font-family);--utags-text-tag-border-width: var(--utags-star-tag-border-width);--utags-text-tag-border-color: var(--utags-star-tag-border-color);--utags-text-tag-color: var(--utags-star-tag-color);padding:0 2px !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag2,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag2{width:var(--utags-captain-tag-size) !important;height:var(--utags-captain-tag-size) !important;padding:1px 0 0 1px !important;background:none !important;color:var(--utags-captain-tag-color) !important;border:none !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag::before,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag2::before,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag::before,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag2::before{content:none !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag svg,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag2 svg,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag svg,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag2 svg{fill:currentColor !important;vertical-align:-3px;margin:0 !important;padding:0 !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag *,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag2 *,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag *,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag2 *{color:inherit !important;fill:currentColor !important;width:unset;height:unset}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag{opacity:0;visibility:hidden;pointer-events:none !important;position:absolute;top:var(--utags-notag-captain-tag-top, 0);left:var(--utags-notag-captain-tag-left, 0);padding:0 !important;margin:0 !important;width:4px !important;height:4px !important;font-size:1px !important;background-color:var(--utags-captain-tag-background-color) !important;transition:all 0s .3s !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag:hover,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag:focus,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag2:hover,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul .utags_captain_tag2:focus,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag:hover,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag:focus,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag2:hover,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list .utags_captain_tag2:focus{color:var(--utags-captain-tag-hover-color) !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul.utags_ul_0,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list.utags_ul_0{margin:0 !important;display:var(--utags-notag-ul-disply, inline) !important;float:var(--utags-notag-ul-float, none);height:var(--utags-notag-ul-height, unset);width:var(--utags-notag-ul-width, unset) !important;position:var(--utags-notag-ul-position, unset);top:var(--utags-notag-ul-top, unset)}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul.utags_ul_0>li,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_select_list.utags_ul_0>li{position:relative !important;height:var(--utags-captain-tag-size) !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_captain_tag:focus,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags]:hover+.utags_ul .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_node_type=link]:hover+.utags_ul .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_fit_content]:hover .utags_ul .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul:hover .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_ul.utags_ul_active .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_show_all .utags_captain_tag{opacity:100%;visibility:visible;pointer-events:auto !important;width:calc(var(--utags-captain-tag-size) + 8px) !important;height:calc(var(--utags-captain-tag-size) + 8px) !important;padding:5px 4px 4px 5px !important;transition:all 0s .1s !important;z-index:90}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_hide_all .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_show_all .utags_captain_tag{transition:unset !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal{position:fixed;top:0;left:0;height:0;width:0;z-index:2147483647}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_modal_wrapper{position:fixed;display:flex;align-items:flex-start;justify-content:center;width:100%;inset:0px;padding-top:5vh;background-color:hsla(0,0%,100%,.1);z-index:2147483647}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_modal_content{box-sizing:border-box;display:flex;flex-direction:column;max-width:94%;max-height:100%;overflow:hidden;overflow:auto;color:#000;background-color:#fff !important;border-radius:5px;padding:14px;margin:0 auto;-webkit-box-shadow:0px 10px 39px 10px rgba(62,66,66,.22);-moz-box-shadow:0px 10px 39px 10px rgba(62,66,66,.22);box-shadow:0px 10px 39px 10px rgba(62,66,66,.22)}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_title{display:block;color:#000;margin-bottom:10px;font-size:14px}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_buttons_wrapper{display:flex;flex-direction:row;justify-content:end;padding:10px 0 10px 0}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_buttons_wrapper button{font-size:14px;height:32px;min-width:80px;font-weight:600;padding:0 8px;border-radius:2px;color:var(--utags-button-text-color);border:1px solid var(--utags-button-border-color);background-color:var(--utags-button-bg-color) !important;text-shadow:none;text-align:center;font-family:revert}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_buttons_wrapper button:hover{background-color:var(--utags-button-hover-bg-color);border-color:var(--utags-button-hover-border-color)}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_buttons_wrapper button:not(:first-child){margin-left:10px}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_buttons_wrapper button.utags_primary{--utags-button-text-color: var(--utags-action-button-text-color);--utags-button-bg-color: var(--utags-action-button-bg-color);--utags-button-border-color: var(--utags-action-button-border-color);--utags-button-hover-bg-color: var( --utags-action-button-hover-bg-color );--utags-button-hover-border-color: var( --utags-action-button-hover-border-color )}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_prompt input{-webkit-appearance:none;background-color:var(--utags-button-hover-bg-color);border:none;border-bottom:2px solid var(--utags-button-hover-bg-color);border-radius:4px;box-sizing:border-box;caret-color:var(--cr-input-focus-color);color:var(--cr-input-color);font-family:var(--utags-text-tag-font-family) !important;font-weight:inherit;line-height:inherit;min-height:var(--cr-input-min-height, auto);outline:0;padding-bottom:var(--cr-input-padding-bottom, 6px);padding-inline-end:var(--cr-input-padding-end, 8px);padding-inline-start:var(--cr-input-padding-start, 8px);padding-top:var(--cr-input-padding-top, 6px);text-align:left;text-overflow:ellipsis;width:100%;margin:0;font-size:12px}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_prompt input:focus,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_prompt input:focus-visible{outline:0;border-bottom:2px solid var(--utags-action-button-hover-border-color)}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_modal .utags_prompt .utags_link_settings{font-size:12px;text-decoration:underline;cursor:pointer;color:#374151}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_current_tags_wrapper{display:flex;justify-content:space-between}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_current_tags_wrapper .utags_button_copy{cursor:pointer;font-size:10px;line-height:1;height:18px;padding:0 6px;border-radius:2px;color:var(--utags-action-button-text-color);background-color:var(--utags-action-button-bg-color);border:1px solid var(--utags-action-button-border-color);text-shadow:none;text-align:center;font-family:revert}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) :not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_current_tags{list-style-type:none;margin:0;padding:0 0 10px 0 !important;display:flex !important;flex-direction:row;flex-wrap:wrap}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) :not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_current_tags:empty,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) :not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_current_tags:empty+button{display:none !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) :not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_current_tags li .utags_text_tag:hover{--utags-text-tag-color: #000;--utags-text-tag-border-color: #000;--utags-text-tag-background-color: unset;opacity:.5;text-decoration:line-through !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) :not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_current_tags li .utags_text_tag[data-utags_tag=":visited"]:hover{--utags-text-tag-background-color: var( --utags-visited-tag-background-color );--utags-text-tag-border-color: var(--utags-visited-tag-background-color);opacity:.3}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) .utags_list_wrapper{display:flex;justify-content:space-between;max-height:200px;overflow-y:auto}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list{flex-grow:1;list-style-type:none;margin:0;padding:10px 0 10px 0}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list:empty{display:none !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list:not(:first-child){margin-left:4px}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list::before{content:attr(data-utags_list_name);position:sticky;z-index:1;top:0;display:block;font-size:12px;font-weight:600;text-align:left;padding:0 8px 0 8px;cursor:default;background-color:#f8fafe}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list li{box-sizing:border-box;cursor:pointer;font-size:12px;height:18px;display:flex;align-items:center;padding:0 8px 0 8px;margin:0;max-width:150px;overflow:hidden;text-overflow:ellipsis}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list li.utags_active,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list li.utags_active2{background-color:#fef2f2}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--utags-text-tag-font-family) !important;font-size:12px;line-height:1}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list.utags_emoji_list li span{font-family:var(--utags-emoji-tag-font-family) !important;line-height:unset !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list .utags_text_tag::before{display:none !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) ul.utags_select_list.utags_disable_tag_style .utags_text_tag{--utags-text-tag-color: #000;--utags-text-tag-border-width: 0;--utags-text-tag-border-color: unset;--utags-text-tag-background-color: #ffffff00 !important;--utags-text-tag-font-size: 12px}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) #utags_current_page_link_container{position:absolute;top:-100px;right:100px;z-index:1000;background-color:#bdbdbd;padding:4px 8px;border-radius:4px}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) #utags_current_page_link_container a{display:inline}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) #utags_current_page_link_container a+.utags_ul_01{object-position:200% 50%;--utags-notag-ul-disply: var(--utags-notag-ul-disply-5);--utags-notag-ul-height: var(--utags-notag-ul-height-5);--utags-notag-ul-position: var(--utags-notag-ul-position-5);--utags-notag-ul-top: var(--utags-notag-ul-top-5);--utags-notag-captain-tag-top: var(--utags-notag-captain-tag-top-5);--utags-notag-captain-tag-left: var(--utags-notag-captain-tag-left-5);--utags-captain-tag-background-color: var( --utags-captain-tag-background-color-overlap )}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) #utags_current_page_link_container a+.utags_ul_11{object-position:0% 200%;position:absolute;top:-9999px;z-index:100;margin-top:18px !important;margin-left:0px !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) textarea[data-key=customStyleValue]{height:250px}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) textarea[data-key^=customStyleValue_]{height:250px}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node]{transition:opacity .1s ease-in}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u6807\u9898\u515A,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u6A19\u984C\u9EE8,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u63A8\u5E7F,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u63A8\u5EE3,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u65E0\u804A,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5FFD\u7565,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",ignore,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",clickbait,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",promotion,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",sb,"]{opacity:10%}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5DF2\u9605,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5DF2\u95B1,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5DF2\u8B80,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5DF2\u8BFB,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u65B0\u7528\u6237,"]{opacity:50%}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",hide,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u9690\u85CF,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u96B1\u85CF,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5C4F\u853D,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5C01\u9396,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u4E0D\u518D\u663E\u793A,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",block,"]{opacity:5%;display:none}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u2605,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u2605\u2605,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u2605\u2605\u2605,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u2606,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u2606\u2606,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u2606\u2606\u2606,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",!"]{opacity:100% !important;display:var(--utags-list-node-display) !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u70ED\u95E8,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u6536\u85CF,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u91CD\u8981,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5173\u6CE8,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u95DC\u6CE8,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u7A0D\u540E\u9605\u8BFB,"]{background-image:linear-gradient(to right, rgba(255, 255, 255, 0), #fefce8) !important;opacity:100% !important;display:var(--utags-list-node-display) !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u70ED\u95E8,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u6536\u85CF,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u91CD\u8981,"],:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node*=",\u5173\u6CE8,"]{background-image:linear-gradient(to right, rgba(255, 255, 255, 0), #fef2f2) !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_list_node]:hover{opacity:100% !important}:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_other="1"]+ul.utags_ul .utags_captain_tag,:not(#utags_should_has_higher_specificity):not(#utags_should_has_higher_specificity) [data-utags_other="1"]+ul.utags_ul .utags_captain_tag2{color:#ff0 !important}[data-utags-visited="4"] [data-utags_list_node*=",:visited,"] [data-utags_condition_node][data-utags_visited="1"]{color:var(--utags-visited-title-color) !important}[data-utags-visited="2"] [data-utags_list_node*=",:visited,"]{opacity:var(--utags-visited-opacity)}[data-utags-visited="3"] [data-utags_list_node*=",:visited,"]{opacity:5%;display:none}.utags_no_hide [data-utags_list_node*=","]{display:var(--utags-list-node-display) !important}.utags_no_opacity_effect [data-utags_list_node*=","]{opacity:100% !important}textarea[data-key=emojiTags]{font-family:var(--utags-text-tag-font-family)}:root{--utags-list-node-display: block;--utags-captain-tag-background-color: #ffffffb3;--utags-captain-tag-background-color-overlap: #ffffffdd;--utags-captain-tag-color: #ff6361;--utags-captain-tag-hover-color: #256cf1;--utags-captain-tag-size: 14px;--utags-text-tag-color: red;--utags-text-tag-border-color: red;--utags-text-tag-background-color: unset;--utags-text-tag-font-size: 10px;--utags-text-tag-border-width: 1px;--utags-text-tag-max-width: 90px;--utags-text-tag-white-space: nowrap;--utags-text-tag-font-family: "helvetica neue", "Helvetica", "microsoft yahei", "Arial", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "noto color emoji", "android emoji", "emojisymbols", "emojione mozilla", "twemoji mozilla", "Segoe UI", "Noto Sans";--utags-emoji-tag-border-color: #fff0;--utags-emoji-tag-background-color: #fff0;--utags-emoji-tag-font-size: 12px;--utags-emoji-tag-border-width: 0;--utags-emoji-tag-font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "noto color emoji", "android emoji", "emojisymbols", "emojione mozilla", "twemoji mozilla", "Segoe UI", "Noto Sans";--utags-star-tag-color: #ffd700;--utags-star-tag-border-color: #fff0;--utags-star-tag-background-color: #fff0;--utags-star-tag-font-size: 14px;--utags-star-tag-border-width: 0;--utags-star-tag-font-family: "helvetica neue", "Helvetica", "microsoft yahei", "Arial", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "noto color emoji", "android emoji", "emojisymbols", "emojione mozilla", "twemoji mozilla", "Segoe UI", "Noto Sans";--utags-visited-tag-background-color: #bdbdbd;--utags-visited-tag-size: 11px;--utags-visited-title-color: #aaa;--utags-visited-opacity: 10%;--utags-button-text-color: #1a73e8;--utags-button-bg-color: #ffffff;--utags-button-border-color: #dadce0;--utags-button-hover-bg-color: #4285f40a;--utags-button-hover-border-color: #d2e3fc;--utags-action-button-text-color: #ffffff;--utags-action-button-bg-color: #1a73e8;--utags-action-button-border-color: #1a73e8;--utags-action-button-hover-bg-color: #1a73e8e6;--utags-action-button-hover-border-color: #1a73e8e6;--utags-notag-ul-disply-1: inline;--utags-notag-ul-float-1: none;--utags-notag-ul-height-1: unset;--utags-notag-ul-width-1: unset;--utags-notag-ul-position-1: unset;--utags-notag-ul-top-1: unset;--utags-notag-captain-tag-top-1: 0;--utags-notag-captain-tag-left-1: 0;--utags-notag-ul-disply-2: block;--utags-notag-ul-height-2: 0;--utags-notag-ul-width-2: 0;--utags-notag-ul-position-2: unset;--utags-notag-ul-top-2: unset;--utags-notag-captain-tag-top-2: -22px;--utags-notag-captain-tag-left-2: -4px;--utags-notag-ul-disply-3: block;--utags-notag-ul-height-3: 0;--utags-notag-ul-width-3: 0;--utags-notag-ul-position-3: absolute;--utags-notag-ul-top-3: 0;--utags-notag-captain-tag-top-3: 0;--utags-notag-captain-tag-left-3: -4px;--utags-notag-ul-disply-4: block;--utags-notag-ul-height-4: 0;--utags-notag-ul-width-4: 0;--utags-notag-ul-position-4: absolute;--utags-notag-ul-top-4: unset;--utags-notag-captain-tag-top-4: 0;--utags-notag-captain-tag-left-4: -4px;--utags-notag-ul-disply-5: block;--utags-notag-ul-height-5: 0;--utags-notag-ul-width-5: 0;--utags-notag-ul-position-5: absolute;--utags-notag-ul-top-5: -9999px;--utags-notag-captain-tag-top-5: 0;--utags-notag-captain-tag-left-5: -4px;--utags-notag-ul-disply: var(--utags-notag-ul-disply-1);--utags-notag-ul-float: var(--utags-notag-ul-float-1);--utags-notag-ul-height: var(--utags-notag-ul-height-1);--utags-notag-ul-width: var(--utags-notag-ul-width-1);--utags-notag-ul-position: var(--utags-notag-ul-position-1);--utags-notag-ul-top: var(--utags-notag-ul-top-1);--utags-notag-captain-tag-top: var(--utags-notag-captain-tag-top-1);--utags-notag-captain-tag-left: var(--utags-notag-captain-tag-left-1)}table{--utags-list-node-display: table-row-group}[data-utags_darkmode="1"]{--utags-visited-title-color: #666}.utags_modal .utags_prompt .utags_note_section{margin-top:8px;display:flex;flex-direction:column;gap:6px}.utags_modal .utags_prompt .utags_note_textarea{box-sizing:border-box;width:100%;min-height:64px;max-height:180px;resize:vertical;padding:6px 8px;font-size:12px;line-height:1.45;color:#1f2937;background-color:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;font-family:var(--utags-text-tag-font-family) !important;outline:none}.utags_modal .utags_prompt .utags_note_textarea::placeholder{color:#9ca3af}.utags_modal .utags_prompt .utags_note_textarea:focus{border-color:var(--utags-action-button-hover-border-color);background-color:#fff}.utags_modal .utags_prompt .utags_source_row{display:flex;align-items:center;gap:6px;font-size:11px;color:#6b7280;line-height:1.4;flex-wrap:wrap}.utags_modal .utags_prompt .utags_source_link{color:#1a73e8;text-decoration:underline;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}.utags_modal .utags_prompt .utags_source_update_btn{font-size:11px;padding:1px 6px;border-radius:3px;border:1px solid #d1d5db;background-color:#f9fafb !important;color:#374151 !important;cursor:pointer}.utags_modal .utags_prompt .utags_source_update_btn:hover:not(:disabled){background-color:#e5e7eb !important}.utags_modal .utags_prompt .utags_source_update_btn:disabled{opacity:.65;cursor:default}.utags_ul .utags_note_badge{box-sizing:border-box !important;display:inline-flex !important;align-items:center !important;padding:1px 5px !important;margin:0 2px !important;border-radius:3px !important;border:1px solid #f59e0b !important;background-color:#fef3c7 !important;color:#92400e !important;font-size:10px !important;font-weight:600 !important;line-height:1.2 !important;font-family:var(--utags-text-tag-font-family) !important;cursor:pointer !important;pointer-events:auto !important;white-space:nowrap !important;text-decoration:none !important;vertical-align:middle !important}.utags_ul .utags_note_badge:hover{background-color:#fde68a !important;border-color:#d97706 !important}.utags_note_popover{position:fixed;z-index:2147483646;width:320px;max-width:calc(100vw - 24px);background-color:#fff;color:#111827;border:1px solid #f59e0b;border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.22);padding:10px 12px;font-family:var(--utags-text-tag-font-family) !important;font-size:12px;line-height:1.5;box-sizing:border-box}.utags_note_popover .utags_note_popover_header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid #f3f4f6}.utags_note_popover .utags_note_popover_title{font-weight:600;color:#92400e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.utags_note_popover .utags_note_popover_edit{flex-shrink:0;font-size:11px;padding:2px 8px;border-radius:4px;border:1px solid #d1d5db;background-color:#f9fafb;color:#1f2937;cursor:pointer}.utags_note_popover .utags_note_popover_edit:hover{background-color:#e5e7eb}.utags_note_popover .utags_note_popover_body{white-space:pre-wrap;word-break:break-word;max-height:180px;overflow-y:auto;color:#1f2937;margin-bottom:6px}.utags_note_popover .utags_note_popover_meta{font-size:11px;color:#6b7280;border-top:1px solid #f3f4f6;padding-top:6px;display:flex;flex-direction:column;gap:3px}.utags_note_popover .utags_note_popover_meta a{color:#1a73e8;text-decoration:underline;word-break:break-all}.utags_note_pill{position:fixed;right:16px;bottom:16px;z-index:2147483645;display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;border:1px solid #f59e0b;background-color:rgba(254,243,199,.96);color:#92400e;font-size:12px;font-weight:600;font-family:var(--utags-text-tag-font-family) !important;box-shadow:0 4px 14px rgba(0,0,0,.16);cursor:pointer;line-height:1.2}.utags_note_pill:hover{background-color:#fde68a}.utags_note_drawer{position:fixed;left:0;right:0;bottom:0;z-index:2147483645;height:28vh;min-height:180px;max-height:360px;background-color:#fff;color:#111827;border-top:2px solid #f59e0b;box-shadow:0 -6px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;font-family:var(--utags-text-tag-font-family) !important;box-sizing:border-box}.utags_note_drawer .utags_note_drawer_header{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background-color:#fffbeb;border-bottom:1px solid #fde68a;flex-shrink:0}.utags_note_drawer .utags_note_drawer_title{font-size:13px;font-weight:600;color:#92400e}.utags_note_drawer .utags_note_drawer_close{font-size:12px;padding:2px 10px;border-radius:4px;border:1px solid #d1d5db;background-color:#fff;color:#374151;cursor:pointer}.utags_note_drawer .utags_note_drawer_close:hover{background-color:#f3f4f6}.utags_note_drawer .utags_note_drawer_list{overflow-y:auto;padding:8px 16px;display:flex;flex-direction:column;gap:8px;flex:1}.utags_note_drawer .utags_note_drawer_item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:6px;border:1px solid #e5e7eb;background-color:#fafafa;cursor:pointer}.utags_note_drawer .utags_note_drawer_item:hover{background-color:#fffbeb;border-color:#fbbf24}.utags_note_drawer .utags_note_drawer_item_main{min-width:0;flex:1}.utags_note_drawer .utags_note_drawer_item_top{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap}.utags_note_drawer .utags_note_drawer_num{display:inline-block;padding:1px 6px;border-radius:3px;background-color:#f59e0b;color:#fff;font-size:11px;font-weight:700}.utags_note_drawer .utags_note_drawer_name{font-size:12px;font-weight:600;color:#111827}.utags_note_drawer .utags_note_drawer_count{font-size:11px;color:#b45309;background-color:#fef3c7;padding:0 5px;border-radius:3px}.utags_note_drawer .utags_note_drawer_text{font-size:12px;color:#374151;white-space:pre-wrap;word-break:break-word;line-height:1.45}.utags_note_drawer .utags_note_drawer_source{margin-top:4px;font-size:11px;color:#6b7280}.utags_note_drawer .utags_note_drawer_source a{color:#1a73e8;text-decoration:underline}.utags_note_drawer .utags_note_drawer_edit{font-size:11px;padding:3px 10px;border-radius:4px;border:1px solid #d1d5db;background-color:#fff;color:#1f2937;cursor:pointer}.utags_note_drawer .utags_note_drawer_edit:hover{background-color:#e5e7eb}.utags_note_flash_highlight{outline:3px solid #f59e0b !important;outline-offset:2px !important;border-radius:4px !important;box-shadow:0 0 0 4px rgba(245,158,11,.25) !important;transition:outline-color .3s ease}'
   var SHADOW_SIGNAL_EVENT = "UTAGS_SHADOW_ROOT_CREATED"
   function isCloudflareChallenges() {
     return (
@@ -5267,9 +6426,9 @@
       return false
     }
     setOptions(options) {
-      var _a, _b, _c
+      var _a2, _b, _c
       this.include =
-        ((_a = options.include) == null ? void 0 : _a.join(",")) ||
+        ((_a2 = options.include) == null ? void 0 : _a2.join(",")) ||
         "[data-utags_link]"
       this.ignore =
         ((_b = options.ignore) == null ? void 0 : _b.join(",")) ||
@@ -6219,7 +7378,7 @@
     }
   })()
   var reddit_com_default =
-    '#TOFIX_uFEFF{display:block}:not(#a):not(#b):not(#c) a+.utags_ul_0{object-position:200% 50%;--utags-notag-ul-disply: var(--utags-notag-ul-disply-5);--utags-notag-ul-height: var(--utags-notag-ul-height-5);--utags-notag-ul-position: var(--utags-notag-ul-position-5);--utags-notag-ul-top: var(--utags-notag-ul-top-5);--utags-notag-captain-tag-top: var(--utags-notag-captain-tag-top-5);--utags-notag-captain-tag-left: var(--utags-notag-captain-tag-left-5);--utags-captain-tag-background-color: var( --utags-captain-tag-background-color-overlap )}:not(#a):not(#b):not(#c) a+.utags_ul_1{object-position:0% 200%}:not(#a):not(#b):not(#c) shreddit-comment [slot=commentMeta]{position:relative}:not(#a):not(#b):not(#c) [data-testid=user-hover-card]{position:relative}:not(#a):not(#b):not(#c) div[slot=content]{position:relative}:not(#a):not(#b):not(#c) div[slot=comment]{position:relative}:not(#a):not(#b):not(#c) article:hover a[slot=title]+.utags_ul .utags_captain_tag,:not(#a):not(#b):not(#c) [slot=post-media-container]:hover a+.utags_ul .utags_captain_tag{opacity:100%;width:calc(var(--utags-captain-tag-size) + 8px) !important;height:calc(var(--utags-captain-tag-size) + 8px) !important;padding:5px 4px 4px 5px !important;transition:all 0s .1s !important;z-index:0}:not(#a):not(#b):not(#c) article a[slot=title],:not(#a):not(#b):not(#c) recent-posts a{position:relative}:not(#a):not(#b):not(#c) article a[slot=title][data-utags_fit_content="1"],:not(#a):not(#b):not(#c) recent-posts a[data-utags_fit_content="1"]{min-width:unset !important;width:fit-content !important}:not(#a):not(#b):not(#c) article a[slot=title][data-utags_fit_content="1"] *:not(svg),:not(#a):not(#b):not(#c) recent-posts a[data-utags_fit_content="1"] *:not(svg){width:fit-content !important}:not(#a):not(#b):not(#c) article a[slot=title]+.utags_ul_0,:not(#a):not(#b):not(#c) recent-posts a+.utags_ul_0{object-position:100% 50%}:not(#a):not(#b):not(#c) article a[slot=title]+.utags_ul_1,:not(#a):not(#b):not(#c) recent-posts a+.utags_ul_1{object-position:0% 200%;position:absolute;top:-9999px;margin-top:-4px !important;margin-left:0px !important}:not(#a):not(#b):not(#c) shreddit-feed article shreddit-post-flair a[data-utags_fit_content="1"]{display:inline-block;width:fit-content !important;height:fit-content !important}:not(#a):not(#b):not(#c) shreddit-feed article shreddit-post-flair a+.utags_ul_0{object-position:200% 0%}:not(#a):not(#b):not(#c) shreddit-feed article shreddit-post-flair a+.utags_ul_1{object-position:200% 0%;position:absolute;top:-9999px;margin-top:3px !important;margin-left:0px !important}:not(#a):not(#b):not(#c) h1[slot=title][data-utags_fit_content="1"]{min-width:unset !important;width:fit-content !important}:not(#a):not(#b):not(#c) h1[slot=title][data-utags_fit_content="1"] *:not(svg){width:fit-content !important}:not(#a):not(#b):not(#c) h1[slot=title]+.utags_ul_0{object-position:200% 50%;--utags-notag-ul-disply: var(--utags-notag-ul-disply-5);--utags-notag-ul-height: var(--utags-notag-ul-height-5);--utags-notag-ul-position: var(--utags-notag-ul-position-5);--utags-notag-ul-top: var(--utags-notag-ul-top-5);--utags-notag-captain-tag-top: var(--utags-notag-captain-tag-top-5);--utags-notag-captain-tag-left: var(--utags-notag-captain-tag-left-5);--utags-captain-tag-background-color: var( --utags-captain-tag-background-color-overlap )}:not(#a):not(#b):not(#c) h1[slot=title]+.utags_ul_1{object-position:0% 200%;position:absolute;top:-9999px;margin-top:0px !important;margin-left:0px !important}:not(#a):not(#b):not(#c) shreddit-comment[data-utags_list_node*=",hide,"],:not(#a):not(#b):not(#c) shreddit-comment[data-utags_list_node*=",\u9690\u85CF,"],:not(#a):not(#b):not(#c) shreddit-comment[data-utags_list_node*=",\u5C4F\u853D,"],:not(#a):not(#b):not(#c) shreddit-comment[data-utags_list_node*=",\u4E0D\u518D\u663E\u793A,"],:not(#a):not(#b):not(#c) shreddit-comment[data-utags_list_node*=",block,"]{opacity:1%;display:block !important}'
+    '#TOFIX_uFEFF{display:block}:not(#a):not(#b):not(#c) a+.utags_ul_0{object-position:200% 50%;--utags-notag-ul-disply: var(--utags-notag-ul-disply-5);--utags-notag-ul-height: var(--utags-notag-ul-height-5);--utags-notag-ul-position: var(--utags-notag-ul-position-5);--utags-notag-ul-top: var(--utags-notag-ul-top-5);--utags-notag-captain-tag-top: var(--utags-notag-captain-tag-top-5);--utags-notag-captain-tag-left: var(--utags-notag-captain-tag-left-5);--utags-captain-tag-background-color: var( --utags-captain-tag-background-color-overlap )}:not(#a):not(#b):not(#c) a+.utags_ul_1{object-position:0% 200%}:not(#a):not(#b):not(#c) shreddit-comment [slot=commentMeta]{position:relative}:not(#a):not(#b):not(#c) [data-testid=user-hover-card]{position:relative}:not(#a):not(#b):not(#c) div[slot=content]{position:relative}:not(#a):not(#b):not(#c) div[slot=comment]{position:relative}:not(#a):not(#b):not(#c) article:hover a[slot=title]+.utags_ul .utags_captain_tag,:not(#a):not(#b):not(#c) [slot=post-media-container]:hover a+.utags_ul .utags_captain_tag{opacity:100%;visibility:visible;pointer-events:auto !important;width:calc(var(--utags-captain-tag-size) + 8px) !important;height:calc(var(--utags-captain-tag-size) + 8px) !important;padding:5px 4px 4px 5px !important;transition:all 0s .1s !important;z-index:0}:not(#a):not(#b):not(#c) article a[slot=title],:not(#a):not(#b):not(#c) recent-posts a{position:relative}:not(#a):not(#b):not(#c) article a[slot=title][data-utags_fit_content="1"],:not(#a):not(#b):not(#c) recent-posts a[data-utags_fit_content="1"]{min-width:unset !important;width:fit-content !important}:not(#a):not(#b):not(#c) article a[slot=title][data-utags_fit_content="1"] *:not(svg),:not(#a):not(#b):not(#c) recent-posts a[data-utags_fit_content="1"] *:not(svg){width:fit-content !important}:not(#a):not(#b):not(#c) article a[slot=title]+.utags_ul_0,:not(#a):not(#b):not(#c) recent-posts a+.utags_ul_0{object-position:100% 50%}:not(#a):not(#b):not(#c) article a[slot=title]+.utags_ul_1,:not(#a):not(#b):not(#c) recent-posts a+.utags_ul_1{object-position:0% 200%;position:absolute;top:-9999px;margin-top:-4px !important;margin-left:0px !important}:not(#a):not(#b):not(#c) shreddit-feed article shreddit-post-flair a[data-utags_fit_content="1"]{display:inline-block;width:fit-content !important;height:fit-content !important}:not(#a):not(#b):not(#c) shreddit-feed article shreddit-post-flair a+.utags_ul_0{object-position:200% 0%}:not(#a):not(#b):not(#c) shreddit-feed article shreddit-post-flair a+.utags_ul_1{object-position:200% 0%;position:absolute;top:-9999px;margin-top:3px !important;margin-left:0px !important}:not(#a):not(#b):not(#c) h1[slot=title][data-utags_fit_content="1"]{min-width:unset !important;width:fit-content !important}:not(#a):not(#b):not(#c) h1[slot=title][data-utags_fit_content="1"] *:not(svg){width:fit-content !important}:not(#a):not(#b):not(#c) h1[slot=title]+.utags_ul_0{object-position:200% 50%;--utags-notag-ul-disply: var(--utags-notag-ul-disply-5);--utags-notag-ul-height: var(--utags-notag-ul-height-5);--utags-notag-ul-position: var(--utags-notag-ul-position-5);--utags-notag-ul-top: var(--utags-notag-ul-top-5);--utags-notag-captain-tag-top: var(--utags-notag-captain-tag-top-5);--utags-notag-captain-tag-left: var(--utags-notag-captain-tag-left-5);--utags-captain-tag-background-color: var( --utags-captain-tag-background-color-overlap )}:not(#a):not(#b):not(#c) h1[slot=title]+.utags_ul_1{object-position:0% 200%;position:absolute;top:-9999px;margin-top:0px !important;margin-left:0px !important}:not(#a):not(#b):not(#c) shreddit-comment[data-utags_list_node*=",hide,"],:not(#a):not(#b):not(#c) shreddit-comment[data-utags_list_node*=",\u9690\u85CF,"],:not(#a):not(#b):not(#c) shreddit-comment[data-utags_list_node*=",\u5C4F\u853D,"],:not(#a):not(#b):not(#c) shreddit-comment[data-utags_list_node*=",\u4E0D\u518D\u663E\u793A,"],:not(#a):not(#b):not(#c) shreddit-comment[data-utags_list_node*=",block,"]{opacity:1%;display:block !important}'
   var reddit_com_default2 = (() => {
     const prefix2 = "https://www.reddit.com/"
     function getCanonicalUrl2(url) {
@@ -6410,7 +7569,7 @@
     }
   })()
   var twitter_com_default =
-    ":not(#a):not(#b):not(#c) a+.utags_ul_0{object-position:200% 50%;--utags-notag-ul-disply: var(--utags-notag-ul-disply-5);--utags-notag-ul-height: var(--utags-notag-ul-height-5);--utags-notag-ul-position: var(--utags-notag-ul-position-5);--utags-notag-ul-top: var(--utags-notag-ul-top-5);--utags-notag-captain-tag-top: var(--utags-notag-captain-tag-top-5);--utags-notag-captain-tag-left: var(--utags-notag-captain-tag-left-5);--utags-captain-tag-background-color: var( --utags-captain-tag-background-color-overlap )}:not(#a):not(#b):not(#c) .css-175oi2r.r-xoduu5:hover{z-index:2 !important}:not(#a):not(#b):not(#c) [data-testid=User-Name]:hover .utags_ul .utags_captain_tag,:not(#a):not(#b):not(#c) [data-testid=HoverCard]:hover .utags_ul .utags_captain_tag,:not(#a):not(#b):not(#c) [data-testid=UserCell]:hover .utags_ul .utags_captain_tag{opacity:100%;width:calc(var(--utags-captain-tag-size) + 8px) !important;height:calc(var(--utags-captain-tag-size) + 8px) !important;padding:5px 4px 4px 5px !important;transition:all 0s .1s !important;z-index:0}"
+    ":not(#a):not(#b):not(#c) a+.utags_ul_0{object-position:200% 50%;--utags-notag-ul-disply: var(--utags-notag-ul-disply-5);--utags-notag-ul-height: var(--utags-notag-ul-height-5);--utags-notag-ul-position: var(--utags-notag-ul-position-5);--utags-notag-ul-top: var(--utags-notag-ul-top-5);--utags-notag-captain-tag-top: var(--utags-notag-captain-tag-top-5);--utags-notag-captain-tag-left: var(--utags-notag-captain-tag-left-5);--utags-captain-tag-background-color: var( --utags-captain-tag-background-color-overlap )}:not(#a):not(#b):not(#c) .css-175oi2r.r-xoduu5:hover{z-index:2 !important}:not(#a):not(#b):not(#c) [data-testid=User-Name]:hover .utags_ul .utags_captain_tag,:not(#a):not(#b):not(#c) [data-testid=HoverCard]:hover .utags_ul .utags_captain_tag,:not(#a):not(#b):not(#c) [data-testid=UserCell]:hover .utags_ul .utags_captain_tag{opacity:100%;visibility:visible;pointer-events:auto !important;width:calc(var(--utags-captain-tag-size) + 8px) !important;height:calc(var(--utags-captain-tag-size) + 8px) !important;padding:5px 4px 4px 5px !important;transition:all 0s .1s !important;z-index:0}"
   var twitter_com_default2 = /* @__PURE__ */ (() => {
     const prefix2 = "https://x.com/"
     const prefix22 = "https://twitter.com/"
@@ -8030,12 +9189,13 @@
       matches:
         /meta\.discourse\.org|^linux\.do$|^idcflare\.com|meta\.appinn\.net|community\.openai\.com|community\.cloudflare\.com|community\.wanikani\.com|forum\.cursor\.com|www\.nodeloc\.com|forum\.obsidian\.md|forum-zh\.obsidian\.md|www\.uscardforum\.com/,
       preProcess() {
-        var _a
+        var _a2
         setVisitedAvailable(true)
         const isDarkMode =
           doc.documentElement.dataset.themeType === "dark" || // linux.do
-          ((_a = $("header picture > source")) == null ? void 0 : _a.media) ===
-            "all"
+          ((_a2 = $("header picture > source")) == null
+            ? void 0
+            : _a2.media) === "all"
         doc.documentElement.dataset.utags_darkmode = isDarkMode ? "1" : "0"
         let key = getUserProfileUrl(location.href)
         if (key) {
@@ -8600,12 +9760,12 @@
       matches:
         /discuss\.flarum\.org|discuss\.flarum\.org\.cn|yuanliao\.info|veryfb\.com|kater\.me|bbs\.viva-la-vita\.org/,
       preProcess() {
-        var _a
+        var _a2
         setVisitedAvailable(true)
         const isDarkMode =
-          ((_a = $('meta[name="color-scheme"]')) == null
+          ((_a2 = $('meta[name="color-scheme"]')) == null
             ? void 0
-            : _a.getAttribute("content")) === "dark"
+            : _a2.getAttribute("content")) === "dark"
         doc.documentElement.dataset.utags_darkmode = isDarkMode ? "1" : "0"
         let key = getPostUrl(location.href)
         if (key) {
@@ -9284,7 +10444,7 @@
     return {
       matches: /flickr\.com/,
       preProcess() {
-        var _a
+        var _a2
         let key = getUserProfileUrl(location.href)
         if (key) {
           const element = $(".avatar-container + .info-container h1")
@@ -9299,9 +10459,9 @@
         if (key) {
           const element = $("h1.group-title")
           const titleElement =
-            (_a = $("h1.group-title .group-title-holder")) == null
+            (_a2 = $("h1.group-title .group-title-holder")) == null
               ? void 0
-              : _a.childNodes[0]
+              : _a2.childNodes[0]
           if (element && titleElement) {
             const title = titleElement.textContent.trim()
             if (title) {
@@ -9582,16 +10742,16 @@
     return {
       matches: /2libra\.com/,
       preProcess() {
-        var _a
+        var _a2
         setVisitedAvailable(true)
         if (
           location.pathname.startsWith("/post/") &&
           !location.pathname.startsWith("/post/hot/") &&
           !location.pathname.startsWith("/post/latest")
         ) {
-          ;(_a = $("[data-main-left]")) == null
+          ;(_a2 = $("[data-main-left]")) == null
             ? void 0
-            : _a.classList.add("utags_no_hide")
+            : _a2.classList.add("utags_no_hide")
         }
         {
           const key = getPostUrl(location.href)
@@ -11760,7 +12920,7 @@
     return [content_default, siteStyle, customStyles].filter(Boolean).join("\n")
   }
   function ensureStyleInRoot(root, cssText) {
-    var _a, _b
+    var _a2, _b
     const rootWithAdopted = root
     if (
       rootWithAdopted.adoptedStyleSheets &&
@@ -11782,9 +12942,9 @@
       const existing2 =
         root instanceof Document
           ? root.getElementById(STYLE_ID)
-          : (_a = root.getElementById) == null
+          : (_a2 = root.getElementById) == null
             ? void 0
-            : _a.call(root, STYLE_ID)
+            : _a2.call(root, STYLE_ID)
       if (existing2) {
         existing2.remove()
       }
@@ -12133,14 +13293,23 @@
     window.addEventListener("message", messageHandler)
     console.log("".concat(SCRIPT_NAME, " initialized."))
   }
+  var ALLOWED_HTTP_METHODS = /* @__PURE__ */ new Set([
+    "GET",
+    "POST",
+    "PUT",
+    "DELETE",
+    "HEAD",
+    "OPTIONS",
+    "PATCH",
+    "PROPFIND",
+    "MKCOL",
+    "MOVE",
+    "COPY",
+    "PROPPATCH",
+  ])
   function normalizeHttpMethod(method) {
     const upper = method.toUpperCase()
-    if (
-      upper === "GET" ||
-      upper === "POST" ||
-      upper === "PUT" ||
-      upper === "DELETE"
-    ) {
+    if (ALLOWED_HTTP_METHODS.has(upper)) {
       return upper
     }
     return void 0
@@ -12178,7 +13347,7 @@
       data: body,
       timeout: timeout || 3e4,
       onload(response) {
-        var _a, _b
+        var _a2, _b
         console.log(
           "[UTags Extension] HTTP request successful: ".concat(response.status)
         )
@@ -12197,7 +13366,7 @@
           {
             ok: response.status >= 200 && response.status < 300,
             status: response.status,
-            statusText: (_a = response.statusText) != null ? _a : "",
+            statusText: (_a2 = response.statusText) != null ? _a2 : "",
             headers: responseHeaders,
             body: (_b = response.responseText) != null ? _b : "",
           },
@@ -12608,6 +13777,39 @@
           defaultValue: false,
           group: groupNumber,
         },
+        enableVimiumHint: {
+          title: i2("settings.enableVimiumHint"),
+          defaultValue: false,
+          group: groupNumber,
+        },
+        noteDefaultTag: {
+          title: i2("settings.noteDefaultTag"),
+          defaultValue: DEFAULT_NOTE_TAG,
+          placeholder: DEFAULT_NOTE_TAG,
+          type: "input",
+          group: ++groupNumber,
+        },
+        hotkeyXiaohongshuProfile: {
+          title: i2("settings.hotkeyXiaohongshuProfile"),
+          defaultValue: "Option+1",
+          placeholder: "Option+1",
+          type: "input",
+          group: ++groupNumber,
+        },
+        hotkeyXProfile: {
+          title: i2("settings.hotkeyXProfile"),
+          defaultValue: "Option+2",
+          placeholder: "Option+2",
+          type: "input",
+          group: groupNumber,
+        },
+        hotkeyNoteDrawer: {
+          title: i2("settings.hotkeyNoteDrawer"),
+          defaultValue: "Option+0",
+          placeholder: "Option+0",
+          type: "input",
+          group: groupNumber,
+        },
         openTagsPage: {
           title: i2("settings.openTagsPage"),
           type: "externalLink",
@@ -12868,7 +14070,7 @@
     }
     target.after(utagsUl)
   }
-  function appendTagsToPage(element, key, tags, meta) {
+  function appendTagsToPage(element, key, tags, meta, note = "") {
     let utagsId2 = element.dataset.utags_id
     if (!utagsId2) {
       utagsId2 = generateUtagsId()
@@ -12876,10 +14078,12 @@
     }
     ensureUtagsMouseoverHandler(element)
     const existingUtagsUl = getUtagsUl(element)
+    const trimmedNote = note.trim()
     if (existingUtagsUl) {
       if (
         hasClass(existingUtagsUl, "utags_ul") &&
         element.dataset.utags === tags.join(",") &&
+        (existingUtagsUl.dataset.utags_note || "") === trimmedNote &&
         key === getAttribute(existingUtagsUl, "data-utags_key")
       ) {
         if (!existingUtagsUl.isConnected) {
@@ -12893,8 +14097,12 @@
     }
     const tagName = element.dataset.utags_ul_type === "ol" ? "ol" : "ul"
     const utagsUl = createElement(tagName, {
-      class: tags.length === 0 ? "utags_ul utags_ul_0" : "utags_ul utags_ul_1",
+      class:
+        tags.length === 0 && !trimmedNote
+          ? "utags_ul utags_ul_0"
+          : "utags_ul utags_ul_1",
       "data-utags_key": key,
+      "data-utags_note": trimmedNote,
       "data-utags_exclude": "",
     })
     let li = createElement("li", {
@@ -12910,7 +14118,7 @@
       "data-utags_meta": meta ? JSON.stringify(meta) : "",
       "data-utags_exclude": "",
       class:
-        tags.length === 0
+        tags.length === 0 && !trimmedNote
           ? "utags_text_tag utags_captain_tag"
           : "utags_text_tag utags_captain_tag2",
     })
@@ -12919,6 +14127,14 @@
     a.innerHTML = createHTML(svg)
     li.append(a)
     utagsUl.append(li)
+    if (trimmedNote) {
+      const noteLi = createElement("li", {
+        class: "utags_li",
+        "data-utags_exclude": "",
+      })
+      noteLi.append(createNoteBadgeElement(key, trimmedNote))
+      utagsUl.append(noteLi)
+    }
     for (const tag of tags) {
       li = createElement("li", { class: "utags_li", "data-utags_exclude": "" })
       const a2 = createTag(tag, {
@@ -12952,8 +14168,11 @@
     if (!result) {
       return
     }
-    const { key, tags, meta } = result
-    appendTagsToPage(node, key, tags, meta)
+    const { key, tags, meta, note } = result
+    appendTagsToPage(node, key, tags, meta, note)
+    if (note) {
+      scheduleRefreshPageNotesSummary()
+    }
   }
   configureScannedNodeProcessor(processNodeForDisplay)
   configureQueueEmptyCallback(displayTags)
@@ -13002,6 +14221,7 @@
     }
     updateTagPositionForAllTaggedTargets()
     postProcess()
+    scheduleRefreshPageNotesSummary()
     if (DEBUG) {
       console.debug("end of displayTags")
     }
@@ -13377,6 +14597,13 @@
     }
   }
   function checkVimiumHint() {
+    if (!getSettingsValue("enableVimiumHint")) {
+      if (hasClass(doc.documentElement, "utags_vimium_hint")) {
+        removeClass(doc.documentElement, "utags_vimium_hint")
+        hideAllUtagsInArea()
+      }
+      return
+    }
     if ($("#vimium-hint-marker-container,#vimiumHintMarkerContainer")) {
       addClass(doc.body, "utags_show_all")
       if (!hasClass(doc.documentElement, "utags_vimium_hint")) {
@@ -13486,12 +14713,20 @@
     await updateAddTagsToCurrentPageMenuCommand()
     bindDocumentEvents(eventManager)
     bindWindowEvents(eventManager)
+    registerCustomHotkeys(eventManager, () => {
+      if (lastScannerResult.length > 0) {
+        enqueueScannedNodes(lastScannerResult)
+      }
+      scheduleRefreshPageNotesSummary()
+    })
     let lastLocation = location.href
     eventManager.addEventListener(globalThis, "locationchange", () => {
       if (lastLocation === location.href) {
         return
       }
       lastLocation = location.href
+      resetPageNoteIndices()
+      scheduleRefreshPageNotesSummary()
       void updateAddTagsToCurrentPageMenuCommand()
     })
     const cleanup = () => {
