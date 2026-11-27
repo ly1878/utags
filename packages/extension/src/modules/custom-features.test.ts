@@ -47,22 +47,48 @@ describe('custom-hotkeys', () => {
     expect(matchesHotkeyEvent(ev, parsed)).toBe(true)
   })
 
-  it('resolves Xiaohongshu and X profile URLs accurately', () => {
+  it('resolves Xiaohongshu and X profile & post author URLs accurately', () => {
     const xhs = resolveProfileTargetFromUrl(
       'https://www.xiaohongshu.com/user/profile/5a1b2c3d4e?xsec_token=abc'
     )
     expect(xhs?.site).toBe('xiaohongshu')
     expect(xhs?.key).toBe('https://www.xiaohongshu.com/user/profile/5a1b2c3d4e')
 
+    // 小红书帖子详情页：解析发帖作者并指向作者主页 key
+    const mockXhsDoc = document.implementation.createHTMLDocument('笔记标题 - 小红书')
+    mockXhsDoc.body.innerHTML = `
+      <div id="noteContainer">
+        <div class="author-container">
+          <div class="author-wrapper">
+            <a class="name" href="/user/profile/61ffa115000000001000d605?xsec_token=xyz">测试博主</a>
+          </div>
+        </div>
+      </div>
+    `
+    const xhsPostAuthor = resolveProfileTargetFromUrl(
+      'https://www.xiaohongshu.com/explore/6b082d9e0000000025010d80?xsec_token=abc',
+      mockXhsDoc
+    )
+    expect(xhsPostAuthor?.site).toBe('xiaohongshu')
+    expect(xhsPostAuthor?.key).toBe(
+      'https://www.xiaohongshu.com/user/profile/61ffa115000000001000d605'
+    )
+    expect(xhsPostAuthor?.meta.title).toBe('测试博主')
+
     const xUser = resolveProfileTargetFromUrl('https://x.com/elonmusk')
     expect(xUser?.site).toBe('x')
     expect(xUser?.key).toBe('https://x.com/elonmusk')
 
-    // X 推文详情页或系统路径不应误判为用户主页
-    expect(
-      resolveProfileTargetFromUrl('https://x.com/elonmusk/status/123456')
-    ).toBeUndefined()
+    // X 推文详情页：解析发帖主人并指向该作者主页 key
+    const xPostAuthor = resolveProfileTargetFromUrl(
+      'https://x.com/elonmusk/status/1234567890'
+    )
+    expect(xPostAuthor?.site).toBe('x')
+    expect(xPostAuthor?.key).toBe('https://x.com/elonmusk')
+
+    // X 系统路径仍应忽略
     expect(resolveProfileTargetFromUrl('https://x.com/home')).toBeUndefined()
+    expect(resolveProfileTargetFromUrl('https://x.com/explore')).toBeUndefined()
   })
 })
 

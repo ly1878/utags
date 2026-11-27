@@ -148,8 +148,59 @@ function escapeAttrValue(val: string): string {
   return val.replaceAll(/["\\]/g, String.raw`\$&`)
 }
 
+function extractXhsUserIdFromHref(href: string | null): string | undefined {
+  if (!href) {
+    return undefined
+  }
+
+  const match = /\/user\/profile\/([a-zA-Z0-9]+)/.exec(href)
+  return match ? match[1] : undefined
+}
+
 /**
- * 解析当前页面是否为小红书或 X 用户主页，并返回目标 key 与兜底元数据
+ * 在小红书帖子详情页 / 帖子弹窗中提取发帖作者的用户 ID 与昵称
+ */
+function findXhsPostAuthor(
+  docRef: Document
+): { userId: string; name: string } | undefined {
+  // 优先匹配帖子详情头部的作者区域（避免误抓底部评论区其他用户的链接）
+  const authorSelectors = [
+    '#noteContainer .author-container a.name[href*="/user/profile/"]',
+    '.note-detail-mask .author-container a.name[href*="/user/profile/"]',
+    '.author-container .author-wrapper a.name[href*="/user/profile/"]',
+    '.author-container a.name[href*="/user/profile/"]',
+    '#noteContainer .author-container a[href*="/user/profile/"]',
+    '.note-detail-mask .author-container a[href*="/user/profile/"]',
+    '.author-container a[href*="/user/profile/"]',
+  ]
+
+  for (const selector of authorSelectors) {
+    const link = $(selector, docRef) as HTMLAnchorElement | undefined
+    if (!link) {
+      continue
+    }
+
+    const userId = extractXhsUserIdFromHref(link.getAttribute('href'))
+    if (!userId) {
+      continue
+    }
+
+    let name = (link.textContent || '').trim()
+    if (!name) {
+      const container = link.closest('.author-container')
+      const nameNode = container ? $('.username, .name', container) : undefined
+      name = (nameNode?.textContent || '').trim()
+    }
+
+    return { userId, name: name || userId }
+  }
+
+  return undefined
+}
+
+/**
+ * 解析当前页面是否为小红书或 X 的用户主页 / 帖子详情页，并返回目标用户主页 key 与兜底元数据
+ * 在帖子详情页触发时，会给发帖作者打标签/备注，同时来源页自动记录当前帖子 URL 与标题
  */
 export function resolveProfileTargetFromUrl(
   urlStr: string,
@@ -164,8 +215,41 @@ export function resolveProfileTargetFromUrl(
 
   const hostname = url.hostname.toLowerCase()
 
-  // 1. 小红书用户主页：https://www.xiaohongshu.com/user/profile/<id>
+  // 1. 小红书：支持「帖子详情页/帖子弹窗（给发帖人打标）」与「用户主页」
   if (hostname === 'www.xiaohongshu.com' || hostname.endsWith('.xiaohongshu.com')) {
+    const isPostPath =
+      /^\/explore\/[a-zA-Z0-9]+/.test(url.pathname) ||
+      /^\/discovery\/item\/[a-zA-Z0-9]+/.test(url.pathname) ||
+      /^\/search_result\/[a-zA-Z0-9]+/.test(url.pathname) ||
+      /^\/user\/profile\/[a-zA-Z0-9]+\/[a-zA-Z0-9]+/.test(url.pathname)
+
+    const hasNoteDetailDom = Boolean(
+      $('#noteContainer .author-container, .note-detail-mask .author-container', docRef)
+    )
+
+    // 优先处理帖子详情页或已打开的帖子弹窗：提取发帖人作为目标用户，来源自动记当前帖子地址
+    if (isPostPath || hasNoteDetailDom) {
+      const author = findXhsPostAuthor(docRef)
+      if (author) {
+        const key = `https://www.xiaohongshu.com/user/profile/${author.userId}`
+        const existingButton = $(
+          `.author-container button[data-utags_key="${escapeAttrValue(key)}"], button[data-utags_key="${escapeAttrValue(key)}"]`,
+          docRef
+        )
+
+        return {
+          site: 'xiaohongshu',
+          key,
+          meta: {
+            type: 'user',
+            title: author.name,
+          },
+          existingButton,
+        }
+      }
+    }
+
+    // 兜底匹配小红书用户主页：https://www.xiaohongshu.com/user/profile/<id>
     const match = /^\/user\/profile\/([a-zA-Z0-9]+)/.exec(url.pathname)
     if (!match) {
       return undefined
@@ -195,7 +279,7 @@ export function resolveProfileTargetFromUrl(
     }
   }
 
-  // 2. X (Twitter) 用户主页：https://x.com/<handle>（排除系统路由与具体推文 /status/）
+  // 2. X (Twitter)：支持「用户主页」与「推文/帖子详情页（给发帖主人打标，来源记当前推文地址）」
   if (
     hostname === 'x.com' ||
     hostname === 'twitter.com' ||
@@ -207,31 +291,56 @@ export function resolveProfileTargetFromUrl(
       return undefined
     }
 
-    // 推文详情页 /<handle>/status/<id> 不是主页（只在主页和主页 Tab 如 replies/media/likes 生效）
-    if (
-      segments.length >= 2 &&
-      !['with_replies', 'highlights', 'articles', 'media', 'likes'].includes(
-        segments[1].toLowerCase()
-      )
-    ) {
-      return undefined
-    }
-
     const handle = segments[0]
     if (!/^\w{1,30}$/.test(handle) || X_SYSTEM_PATHS.has(handle.toLowerCase())) {
       return undefined
     }
 
+    const secondSegment = (segments[1] || '').toLowerCase()
+    const isProfilePage =
+      segments.length === 1 ||
+      ['with_replies', 'highlights', 'articles', 'media', 'likes'].includes(
+        secondSegment
+      )
+    const isPostPage =
+      segments.length >= 3 && secondSegment === 'status' && /^\d+$/.test(segments[2])
+
+    if (!isProfilePage && !isPostPage) {
+      return undefined
+    }
+
     const key = `https://x.com/${handle}`
     let displayTitle = `@${handle}`
-    const userNameContainer = $('[data-testid="UserName"]', docRef)
-    if (userNameContainer) {
-      const spans = $$('span', userNameContainer)
-      const firstText = spans
-        .map((s) => (s.textContent || '').trim())
-        .find((t) => t && !t.startsWith('@'))
-      if (firstText) {
-        displayTitle = `${firstText} (@${handle})`
+
+    if (isProfilePage) {
+      const userNameContainer = $('[data-testid="UserName"]', docRef)
+      if (userNameContainer) {
+        const spans = $$('span', userNameContainer)
+        const firstText = spans
+          .map((s) => (s.textContent || '').trim())
+          .find((t) => t && !t.startsWith('@'))
+        if (firstText) {
+          displayTitle = `${firstText} (@${handle})`
+        }
+      }
+    } else if (isPostPage) {
+      // 在推文详情页，从包含 @handle 的 User-Name 容器中抓取发帖主人的显示名称
+      const lowerHandle = `@${handle.toLowerCase()}`
+      const containers = $$('[data-testid="User-Name"]', docRef)
+      for (const container of containers) {
+        const texts = $$('span', container)
+          .map((s) => (s.textContent || '').trim())
+          .filter(Boolean)
+        if (texts.some((t) => t.toLowerCase() === lowerHandle)) {
+          const firstText = texts.find(
+            (t) => !t.startsWith('@') && t !== '·'
+          )
+          if (firstText) {
+            displayTitle = `${firstText} (@${handle})`
+          }
+
+          break
+        }
       }
     }
 
