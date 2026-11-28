@@ -16,7 +16,7 @@
 // @namespace            {namespace}
 // @homepageURL          https://github.com/ly1878/utags/tree/custom-jimmy
 // @supportURL           {bugs.url}
-// @version              {version}.2
+// @version              {version}.3
 // @updateURL            https://raw.githubusercontent.com/ly1878/utags/custom-jimmy/packages/extension/build/userscript-prod/utags.user.js
 // @downloadURL          https://raw.githubusercontent.com/ly1878/utags/custom-jimmy/packages/extension/build/userscript-prod/utags.user.js
 // @description          {description_userscript}

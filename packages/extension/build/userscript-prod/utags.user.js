@@ -16,7 +16,7 @@
 // @namespace            https://utags.pipecraft.net/
 // @homepageURL          https://github.com/ly1878/utags/tree/custom-jimmy
 // @supportURL           https://github.com/utags/utags/issues
-// @version              0.34.2.2
+// @version              0.34.2.3
 // @updateURL            https://raw.githubusercontent.com/ly1878/utags/custom-jimmy/packages/extension/build/userscript-prod/utags.user.js
 // @downloadURL          https://raw.githubusercontent.com/ly1878/utags/custom-jimmy/packages/extension/build/userscript-prod/utags.user.js
 // @description          Enhance your browsing experience by adding custom tags and notes to users, posts, and videos across the web. Perfect for organizing content, identifying users, and filtering out unwanted posts. Also functions as a modern bookmark management tool. Supports 100+ popular websites including X (Twitter), Reddit, Facebook, Threads, Instagram, YouTube, TikTok, GitHub, Hacker News, Greasy Fork, pixiv, Twitch, and many more.
@@ -2651,17 +2651,14 @@
     "settings.enableQuickStar": "Enable quick star adding",
     "settings.enableVimiumHint":
       "Show tag icons automatically when Vimium / Vimium C hints are active",
-    "settings.customSectionTitle": "Custom: Notes & Hotkeys",
+    "settings.customSectionTitle": "Notes & Hotkeys",
     "settings.hotkeyRecordTip":
-      "Click an input and press any shortcut to record (e.g. Option+`). Xiaohongshu and X can share the same key. Press Backspace to clear.",
-    "settings.customSaved": "Saved",
-    "settings.noteDefaultTag": "Auto-added tag when saving a note without tags",
-    "settings.hotkeyXiaohongshuProfile":
-      "Shortcut to tag Xiaohongshu user profile or post author (e.g. Option+`)",
-    "settings.hotkeyXProfile":
-      "Shortcut to tag X (Twitter) user profile or post author (e.g. Option+`)",
-    "settings.hotkeyNoteDrawer":
-      "Shortcut to toggle bottom notes drawer (e.g. Option+0)",
+      "Click a shortcut box and press any key combo to record. Backspace clears it.",
+    "settings.customSaved": "\u2713 Saved",
+    "settings.noteDefaultTag": "Default tag for note-only items",
+    "settings.hotkeyXiaohongshuProfile": "Xiaohongshu quick tag (profile/post)",
+    "settings.hotkeyXProfile": "X quick tag (profile/post)",
+    "settings.hotkeyNoteDrawer": "Toggle bottom notes drawer",
     "prompt.noteLabel": "Note",
     "prompt.notePlaceholder":
       "Optional note | Enter: newline \xB7 \u2318/Ctrl+Enter: save \xB7 Shift+Tab: back to tags \xB7 Esc: cancel",
@@ -3358,19 +3355,18 @@
       "\u542F\u7528\u5FEB\u901F\u6DFB\u52A0\u661F\u6807",
     "settings.enableVimiumHint":
       "\u4F7F\u7528 Vimium / Vimium C \u5FEB\u6377\u952E\u63D0\u793A\u65F6\u81EA\u52A8\u663E\u793A\u6807\u7B7E\u56FE\u6807",
-    "settings.customSectionTitle":
-      "\u4E2A\u4EBA\u5B9A\u5236\uFF1A\u5907\u6CE8\u4E0E\u5FEB\u6377\u952E",
+    "settings.customSectionTitle": "\u5907\u6CE8\u4E0E\u5FEB\u6377\u952E",
     "settings.hotkeyRecordTip":
-      "\u70B9\u51FB\u8F93\u5165\u6846\u540E\u76F4\u63A5\u6309\u4E0B\u7EC4\u5408\u952E\u5373\u53EF\u81EA\u52A8\u5F55\u5236\uFF08\u4F8B\u5982 Option+`\uFF09\uFF1B\u5C0F\u7EA2\u4E66\u4E0E X \u53EF\u5171\u7528\u540C\u4E00\u4E2A\u5FEB\u6377\u952E\uFF1B\u6309 Backspace \u53EF\u6E05\u7A7A",
-    "settings.customSaved": "\u5DF2\u4FDD\u5B58\u5E76\u5373\u65F6\u751F\u6548",
+      "\u70B9\u51FB\u53F3\u4FA7\u6309\u952E\u6846\u76F4\u63A5\u6309\u4E0B\u7EC4\u5408\u952E\u5373\u53EF\u5F55\u5236\uFF0C\u4E24\u7AD9\u53EF\u5171\u7528\u540C\u4E00\u952E\uFF0C\u6309 Backspace \u6E05\u7A7A",
+    "settings.customSaved": "\u2713 \u5DF2\u4FDD\u5B58",
     "settings.noteDefaultTag":
-      "\u4EC5\u586B\u5199\u5907\u6CE8\u672A\u586B\u6807\u7B7E\u65F6\u81EA\u52A8\u8865\u5145\u7684\u9ED8\u8BA4\u6807\u7B7E",
+      "\u4EC5\u5199\u5907\u6CE8\u65F6\u7684\u9ED8\u8BA4\u6807\u7B7E",
     "settings.hotkeyXiaohongshuProfile":
-      "\u5C0F\u7EA2\u4E66\u7528\u6237\u4E3B\u9875/\u5E16\u5B50\u4F5C\u8005\u5FEB\u6377\u6253\u6807\u7B7E\uFF08\u4F8B\u5982 Option+`\uFF09",
+      "\u5C0F\u7EA2\u4E66\u5FEB\u6377\u6253\u6807\u7B7E\uFF08\u4E3B\u9875/\u5E16\u5B50\uFF09",
     "settings.hotkeyXProfile":
-      "X (Twitter) \u7528\u6237\u4E3B\u9875/\u5E16\u5B50\u4F5C\u8005\u5FEB\u6377\u6253\u6807\u7B7E\uFF08\u4F8B\u5982 Option+`\uFF09",
+      "X \u5FEB\u6377\u6253\u6807\u7B7E\uFF08\u4E3B\u9875/\u5E16\u5B50\uFF09",
     "settings.hotkeyNoteDrawer":
-      "\u5207\u6362\u9875\u9762\u5E95\u90E8\u5907\u6CE8\u6C47\u603B\u680F\u5FEB\u6377\u952E\uFF08\u4F8B\u5982 Option+0\uFF09",
+      "\u5E95\u90E8\u5907\u6CE8\u6C47\u603B\u680F\u5FEB\u6377\u952E",
     "prompt.noteLabel": "\u5907\u6CE8",
     "prompt.notePlaceholder":
       "\u8F93\u5165\u5907\u6CE8\uFF08\u53EF\u9009\uFF09\uFF5CEnter \u6362\u884C \xB7 \u2318/Ctrl+Enter \u4FDD\u5B58 \xB7 Shift+Tab \u56DE\u6807\u7B7E \xB7 Esc \u53D6\u6D88",
@@ -5843,58 +5839,36 @@
     eventManager2.addEventListener(document, "keydown", handler, true)
   }
   var SECTION_CLASS = "utags_custom_settings_group"
+  var STYLE_ID = "utags_custom_settings_style"
   function renderCustomSettingsSection(settingsMainView) {
     const existing = settingsMainView.querySelector(".".concat(SECTION_CLASS))
     if (existing) {
       syncCustomSettingsInputs(existing)
       return
     }
+    const root = settingsMainView.getRootNode()
+    if (!root.querySelector("#".concat(STYLE_ID))) {
+      const style = document.createElement("style")
+      style.id = STYLE_ID
+      style.textContent =
+        "\n      .utags_cs_caption {\n        font-size: 12px;\n        font-weight: 500;\n        color: #6e6e73;\n        margin: 12px 0 -4px 12px;\n        line-height: 1.4;\n      }\n      .utags_cs_row {\n        display: flex;\n        justify-content: space-between;\n        align-items: center;\n        gap: 12px;\n        padding: 6px 0;\n        font-size: 14px;\n        color: var(--browser-extension-settings-text-color, #444444);\n        background-color: var(--browser-extension-settings-group-background-color, #ffffff);\n      }\n      .utags_cs_label {\n        flex: 1;\n        min-width: 0;\n        line-height: 1.4;\n      }\n      .utags_cs_input {\n        flex-shrink: 0;\n        width: 98px;\n        height: 26px;\n        box-sizing: border-box;\n        padding: 0 8px;\n        font-size: 12px;\n        font-weight: 500;\n        line-height: 24px;\n        color: var(--browser-extension-settings-text-color, #444444);\n        background-color: var(--browser-extension-settings-background-color, #f2f2f7);\n        border: 1px solid #d1d1d6;\n        border-radius: 6px;\n        text-align: center;\n        font-family: -apple-system, BlinkMacSystemFont, ui-monospace, SFMono-Regular, Menlo, sans-serif;\n        outline: none;\n        transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;\n      }\n      .utags_cs_input:hover {\n        border-color: #a1a1aa;\n      }\n      .utags_cs_input:focus {\n        background-color: var(--browser-extension-settings-group-background-color, #ffffff);\n        border-color: var(--browser-extension-settings-link-color, #217dfc);\n        box-shadow: 0 0 0 2px rgba(33, 125, 252, 0.18);\n      }\n      .utags_cs_footer_tip {\n        display: flex;\n        align-items: baseline;\n        justify-content: space-between;\n        gap: 8px;\n        font-size: 11px;\n        color: #8e8e93;\n        line-height: 1.45;\n        margin: 6px 12px 2px;\n      }\n      .utags_cs_saved {\n        flex-shrink: 0;\n        color: #34c759;\n        font-weight: 500;\n      }\n    "
+      if (root instanceof ShadowRoot) {
+        root.append(style)
+      } else {
+        settingsMainView.prepend(style)
+      }
+    }
+    const caption = document.createElement("div")
+    caption.className = "utags_cs_caption"
+    caption.textContent = i2("settings.customSectionTitle")
     const group = document.createElement("div")
     group.className = "option_groups ".concat(SECTION_CLASS)
-    const style = document.createElement("style")
-    style.textContent = "\n    ."
-      .concat(
-        SECTION_CLASS,
-        " {\n      padding: 8px 12px !important;\n      display: flex !important;\n      flex-direction: column !important;\n      gap: 10px !important;\n    }\n    ."
-      )
-      .concat(
-        SECTION_CLASS,
-        " .utags_cs_heading {\n      font-size: 12px;\n      font-weight: 600;\n      color: #6b7280;\n      margin: 0 0 2px 0;\n    }\n    ."
-      )
-      .concat(
-        SECTION_CLASS,
-        " .utags_cs_row {\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      gap: 10px;\n      font-size: 13px;\n    }\n    ."
-      )
-      .concat(
-        SECTION_CLASS,
-        " .utags_cs_label {\n      flex: 1;\n      line-height: 1.35;\n    }\n    ."
-      )
-      .concat(
-        SECTION_CLASS,
-        " .utags_cs_ctrl {\n      display: flex;\n      align-items: center;\n      gap: 6px;\n      flex-shrink: 0;\n    }\n    ."
-      )
-      .concat(
-        SECTION_CLASS,
-        " .utags_cs_input {\n      width: 126px;\n      padding: 4px 8px;\n      font-size: 12px;\n      border-radius: 5px;\n      border: 1px solid #cbd5e1;\n      background: #ffffff;\n      color: #111827;\n      text-align: center;\n      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;\n      outline: none;\n    }\n    ."
-      )
-      .concat(
-        SECTION_CLASS,
-        " .utags_cs_input:focus {\n      border-color: #2563eb;\n      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);\n    }\n    ."
-      )
-      .concat(
-        SECTION_CLASS,
-        " .utags_cs_hint {\n      font-size: 11px;\n      color: #6b7280;\n      line-height: 1.4;\n      margin-top: -2px;\n    }\n    ."
-      )
-      .concat(
-        SECTION_CLASS,
-        " .utags_cs_saved {\n      font-size: 11px;\n      color: #16a34a;\n      min-height: 14px;\n    }\n  "
-      )
-    group.append(style)
-    addElement2(group, "div", {
-      class: "utags_cs_heading",
-      textContent: i2("settings.customSectionTitle"),
+    const footerTip = document.createElement("div")
+    footerTip.className = "utags_cs_footer_tip"
+    addElement2(footerTip, "span", {
+      textContent: i2("settings.hotkeyRecordTip"),
     })
-    const statusText = addElement2(group, "div", {
+    const statusText = addElement2(footerTip, "span", {
       class: "utags_cs_saved",
       textContent: "",
     })
@@ -5908,13 +5882,14 @@
         statusText.textContent = ""
       }, 1800)
     }
-    const noteRow = addElement2(group, "div", { class: "utags_cs_row" })
+    const noteRow = addElement2(group, "div", {
+      class: "bes_option utags_cs_row",
+    })
     addElement2(noteRow, "span", {
       class: "utags_cs_label",
       textContent: i2("settings.noteDefaultTag"),
     })
-    const noteCtrl = addElement2(noteRow, "div", { class: "utags_cs_ctrl" })
-    const noteInput = addElement2(noteCtrl, "input", {
+    const noteInput = addElement2(noteRow, "input", {
       type: "text",
       class: "utags_cs_input",
       "data-custom-key": "noteDefaultTag",
@@ -5945,13 +5920,14 @@
       },
     ]
     for (const spec of hotkeyFields) {
-      const row = addElement2(group, "div", { class: "utags_cs_row" })
+      const row = addElement2(group, "div", {
+        class: "bes_option utags_cs_row",
+      })
       addElement2(row, "span", {
         class: "utags_cs_label",
         textContent: spec.label,
       })
-      const ctrl = addElement2(row, "div", { class: "utags_cs_ctrl" })
-      const input = addElement2(ctrl, "input", {
+      const input = addElement2(row, "input", {
         type: "text",
         class: "utags_cs_input",
         "data-custom-key": spec.key,
@@ -5989,7 +5965,7 @@
         event.stopPropagation()
         input.value = recorded
         await saveSettingsValues({ [spec.key]: recorded })
-        flashSaved("".concat(i2("settings.customSaved"), ": ").concat(recorded))
+        flashSaved("\u2713 ".concat(recorded))
       })
       input.addEventListener("change", async () => {
         const val = input.value.trim()
@@ -5997,11 +5973,6 @@
         flashSaved(i2("settings.customSaved"))
       })
     }
-    addElement2(group, "div", {
-      class: "utags_cs_hint",
-      textContent: i2("settings.hotkeyRecordTip"),
-    })
-    group.append(statusText)
     const externalLinkEl = settingsMainView.querySelector(".bes_external_link")
     const externalLinkGroup =
       externalLinkEl == null ? void 0 : externalLinkEl.closest(".option_groups")
@@ -6009,13 +5980,13 @@
       externalLinkGroup &&
       externalLinkGroup.parentElement === settingsMainView
     ) {
-      externalLinkGroup.before(group)
+      externalLinkGroup.before(caption, group, footerTip)
     } else {
       const footer = settingsMainView.querySelector("footer")
       if (footer) {
-        footer.before(group)
+        footer.before(caption, group, footerTip)
       } else {
-        settingsMainView.append(group)
+        settingsMainView.append(caption, group, footerTip)
       }
     }
   }
@@ -13176,7 +13147,7 @@
       })
     }
   }
-  var STYLE_ID = "utags_combined_style"
+  var STYLE_ID2 = "utags_combined_style"
   var combinedStyleCache = ""
   var registeredShadowRoots = /* @__PURE__ */ new Set()
   var sharedCSSStyleSheet
@@ -13226,10 +13197,10 @@
       }
       const existing2 =
         root instanceof Document
-          ? root.getElementById(STYLE_ID)
+          ? root.getElementById(STYLE_ID2)
           : (_a2 = root.getElementById) == null
             ? void 0
-            : _a2.call(root, STYLE_ID)
+            : _a2.call(root, STYLE_ID2)
       if (existing2) {
         existing2.remove()
       }
@@ -13239,10 +13210,10 @@
       root instanceof Document ? root.head || root.documentElement : root
     const existing =
       root instanceof Document
-        ? root.getElementById(STYLE_ID)
+        ? root.getElementById(STYLE_ID2)
         : (_b = root.getElementById) == null
           ? void 0
-          : _b.call(root, STYLE_ID)
+          : _b.call(root, STYLE_ID2)
     if (existing) {
       if (existing.textContent !== cssText) {
         existing.textContent = cssText
@@ -13250,7 +13221,7 @@
       return
     }
     addElement2(parent, "style", {
-      id: STYLE_ID,
+      id: STYLE_ID2,
       textContent: cssText,
     })
   }

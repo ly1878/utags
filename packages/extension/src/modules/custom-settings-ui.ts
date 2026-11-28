@@ -15,94 +15,118 @@ type HotkeyFieldSpec = {
 }
 
 const SECTION_CLASS = 'utags_custom_settings_group'
+const STYLE_ID = 'utags_custom_settings_style'
 
 /**
- * 在官方 browser-extension-settings 弹窗内注入单行输入框与快捷键录制区
- * （browser-extension-settings v0.9 仅内置 switch/textarea/select/action/externalLink/tip，不渲染 type:'input'）
+ * 在官方 browser-extension-settings 弹窗内注入与原生完全一致的分组卡片样式
+ * 注意：官方 .option_groups 使用 background-color 作 1px 分割线、子元素纯白背景，
+ * 因此绝不覆盖 .option_groups 的 padding/gap，样式表也挂载在容器外层，保持原生 Apple 设置风格。
  */
 export function renderCustomSettingsSection(
   settingsMainView: HTMLElement
 ): void {
   const existing = settingsMainView.querySelector(`.${SECTION_CLASS}`)
   if (existing) {
-    // 已有节点时只刷新显示值，避免重复插入
     syncCustomSettingsInputs(existing as HTMLElement)
     return
   }
 
+  // 将样式注入到 settingsMainView 同级（shadowRoot 内），避免成为 .option_groups 子元素导致多余分割线
+  const root = settingsMainView.getRootNode() as ShadowRoot | Document
+  if (!root.querySelector(`#${STYLE_ID}`)) {
+    const style = document.createElement('style')
+    style.id = STYLE_ID
+    style.textContent = `
+      .utags_cs_caption {
+        font-size: 12px;
+        font-weight: 500;
+        color: #6e6e73;
+        margin: 12px 0 -4px 12px;
+        line-height: 1.4;
+      }
+      .utags_cs_row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 6px 0;
+        font-size: 14px;
+        color: var(--browser-extension-settings-text-color, #444444);
+        background-color: var(--browser-extension-settings-group-background-color, #ffffff);
+      }
+      .utags_cs_label {
+        flex: 1;
+        min-width: 0;
+        line-height: 1.4;
+      }
+      .utags_cs_input {
+        flex-shrink: 0;
+        width: 98px;
+        height: 26px;
+        box-sizing: border-box;
+        padding: 0 8px;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 24px;
+        color: var(--browser-extension-settings-text-color, #444444);
+        background-color: var(--browser-extension-settings-background-color, #f2f2f7);
+        border: 1px solid #d1d1d6;
+        border-radius: 6px;
+        text-align: center;
+        font-family: -apple-system, BlinkMacSystemFont, ui-monospace, SFMono-Regular, Menlo, sans-serif;
+        outline: none;
+        transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .utags_cs_input:hover {
+        border-color: #a1a1aa;
+      }
+      .utags_cs_input:focus {
+        background-color: var(--browser-extension-settings-group-background-color, #ffffff);
+        border-color: var(--browser-extension-settings-link-color, #217dfc);
+        box-shadow: 0 0 0 2px rgba(33, 125, 252, 0.18);
+      }
+      .utags_cs_footer_tip {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11px;
+        color: #8e8e93;
+        line-height: 1.45;
+        margin: 6px 12px 2px;
+      }
+      .utags_cs_saved {
+        flex-shrink: 0;
+        color: #34c759;
+        font-weight: 500;
+      }
+    `
+    if (root instanceof ShadowRoot) {
+      root.append(style)
+    } else {
+      settingsMainView.prepend(style)
+    }
+  }
+
+  // 分组上方极简标题（苹果系统设置风格）
+  const caption = document.createElement('div')
+  caption.className = 'utags_cs_caption'
+  caption.textContent = i('settings.customSectionTitle')
+
+  // 原生 .option_groups 卡片，完全沿用官方圆角、白底、1px 分割线
   const group = document.createElement('div')
   group.className = `option_groups ${SECTION_CLASS}`
 
-  const style = document.createElement('style')
-  style.textContent = `
-    .${SECTION_CLASS} {
-      padding: 8px 12px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 10px !important;
-    }
-    .${SECTION_CLASS} .utags_cs_heading {
-      font-size: 12px;
-      font-weight: 600;
-      color: #6b7280;
-      margin: 0 0 2px 0;
-    }
-    .${SECTION_CLASS} .utags_cs_row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
-    }
-    .${SECTION_CLASS} .utags_cs_label {
-      flex: 1;
-      line-height: 1.35;
-    }
-    .${SECTION_CLASS} .utags_cs_ctrl {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .${SECTION_CLASS} .utags_cs_input {
-      width: 126px;
-      padding: 4px 8px;
-      font-size: 12px;
-      border-radius: 5px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #111827;
-      text-align: center;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      outline: none;
-    }
-    .${SECTION_CLASS} .utags_cs_input:focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
-    }
-    .${SECTION_CLASS} .utags_cs_hint {
-      font-size: 11px;
-      color: #6b7280;
-      line-height: 1.4;
-      margin-top: -2px;
-    }
-    .${SECTION_CLASS} .utags_cs_saved {
-      font-size: 11px;
-      color: #16a34a;
-      min-height: 14px;
-    }
-  `
-  group.append(style)
-
-  addElement(group, 'div', {
-    class: 'utags_cs_heading',
-    textContent: i('settings.customSectionTitle'),
+  // 分组下方提示文字与保存反馈
+  const footerTip = document.createElement('div')
+  footerTip.className = 'utags_cs_footer_tip'
+  addElement(footerTip, 'span', {
+    textContent: i('settings.hotkeyRecordTip'),
   })
-
-  const statusText = addElement(group, 'div', {
+  const statusText = addElement(footerTip, 'span', {
     class: 'utags_cs_saved',
     textContent: '',
-  }) as HTMLDivElement
+  }) as HTMLSpanElement
 
   let statusTimer: number | undefined
   const flashSaved = (msg: string) => {
@@ -117,13 +141,12 @@ export function renderCustomSettingsSection(
   }
 
   // 1. 仅填写备注未填标签时自动补充的默认标签
-  const noteRow = addElement(group, 'div', { class: 'utags_cs_row' })
+  const noteRow = addElement(group, 'div', { class: 'bes_option utags_cs_row' })
   addElement(noteRow, 'span', {
     class: 'utags_cs_label',
     textContent: i('settings.noteDefaultTag'),
   })
-  const noteCtrl = addElement(noteRow, 'div', { class: 'utags_cs_ctrl' })
-  const noteInput = addElement(noteCtrl, 'input', {
+  const noteInput = addElement(noteRow, 'input', {
     type: 'text',
     class: 'utags_cs_input',
     'data-custom-key': 'noteDefaultTag',
@@ -138,7 +161,7 @@ export function renderCustomSettingsSection(
     flashSaved(i('settings.customSaved'))
   })
 
-  // 2. 快捷键配置（支持点进输入框直接按下组合键自动录制）
+  // 2. 快捷键配置（点进输入框直接按下组合键自动录制）
   const hotkeyFields: HotkeyFieldSpec[] = [
     {
       key: 'hotkeyXiaohongshuProfile',
@@ -158,13 +181,12 @@ export function renderCustomSettingsSection(
   ]
 
   for (const spec of hotkeyFields) {
-    const row = addElement(group, 'div', { class: 'utags_cs_row' })
+    const row = addElement(group, 'div', { class: 'bes_option utags_cs_row' })
     addElement(row, 'span', {
       class: 'utags_cs_label',
       textContent: spec.label,
     })
-    const ctrl = addElement(row, 'div', { class: 'utags_cs_ctrl' })
-    const input = addElement(ctrl, 'input', {
+    const input = addElement(row, 'input', {
       type: 'text',
       class: 'utags_cs_input',
       'data-custom-key': spec.key,
@@ -174,7 +196,6 @@ export function renderCustomSettingsSection(
     input.value = getSettingsValue<string>(spec.key) || spec.defaultValue
 
     input.addEventListener('keydown', async (event: KeyboardEvent) => {
-      // 允许 Backspace/Delete 清空，Tab 切焦点
       if (event.key === 'Tab') {
         return
       }
@@ -208,7 +229,7 @@ export function renderCustomSettingsSection(
       event.stopPropagation()
       input.value = recorded
       await saveSettingsValues({ [spec.key]: recorded })
-      flashSaved(`${i('settings.customSaved')}: ${recorded}`)
+      flashSaved(`✓ ${recorded}`)
     })
 
     input.addEventListener('change', async () => {
@@ -218,23 +239,16 @@ export function renderCustomSettingsSection(
     })
   }
 
-  addElement(group, 'div', {
-    class: 'utags_cs_hint',
-    textContent: i('settings.hotkeyRecordTip'),
-  })
-
-  // 将提示移到组尾，放在 externalLink 组之前
-  group.append(statusText)
   const externalLinkEl = settingsMainView.querySelector('.bes_external_link')
   const externalLinkGroup = externalLinkEl?.closest('.option_groups')
   if (externalLinkGroup && externalLinkGroup.parentElement === settingsMainView) {
-    externalLinkGroup.before(group)
+    externalLinkGroup.before(caption, group, footerTip)
   } else {
     const footer = settingsMainView.querySelector('footer')
     if (footer) {
-      footer.before(group)
+      footer.before(caption, group, footerTip)
     } else {
-      settingsMainView.append(group)
+      settingsMainView.append(caption, group, footerTip)
     }
   }
 }
