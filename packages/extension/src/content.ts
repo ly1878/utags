@@ -46,6 +46,7 @@ import {
   scheduleRefreshPageNotesSummary,
 } from './modules/custom-note-ui'
 import { DEFAULT_NOTE_TAG } from './modules/custom-prompt-flow'
+import { renderCustomSettingsSection } from './modules/custom-settings-ui'
 import { registerDebuggingHotkey } from './modules/debugging'
 import { clearDomReferences } from './modules/dom-reference-manager'
 import { outputData } from './modules/export-import'
@@ -407,29 +408,29 @@ const getSettingsTable = (): SettingsTable => {
       title: i('settings.noteDefaultTag'),
       defaultValue: DEFAULT_NOTE_TAG,
       placeholder: DEFAULT_NOTE_TAG,
-      type: 'input',
-      group: ++groupNumber,
+      type: 'custom_hidden',
+      group: groupNumber,
     },
 
     hotkeyXiaohongshuProfile: {
       title: i('settings.hotkeyXiaohongshuProfile'),
-      defaultValue: 'Option+1',
-      placeholder: 'Option+1',
-      type: 'input',
-      group: ++groupNumber,
+      defaultValue: 'Option+`',
+      placeholder: 'Option+`',
+      type: 'custom_hidden',
+      group: groupNumber,
     },
     hotkeyXProfile: {
       title: i('settings.hotkeyXProfile'),
-      defaultValue: 'Option+2',
-      placeholder: 'Option+2',
-      type: 'input',
+      defaultValue: 'Option+`',
+      placeholder: 'Option+`',
+      type: 'custom_hidden',
       group: groupNumber,
     },
     hotkeyNoteDrawer: {
       title: i('settings.hotkeyNoteDrawer'),
       defaultValue: 'Option+0',
       placeholder: 'Option+0',
-      type: 'input',
+      type: 'custom_hidden',
       group: groupNumber,
     },
 
@@ -1653,6 +1654,9 @@ async function main() {
             ? 'block'
             : 'none'
         }
+
+        // 渲染个人定制设置区（默认备注标签 + 快捷键直接按键录制）
+        renderCustomSettingsSection(settingsMainView)
       },
     }
   })

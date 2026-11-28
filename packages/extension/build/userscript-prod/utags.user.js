@@ -16,7 +16,7 @@
 // @namespace            https://utags.pipecraft.net/
 // @homepageURL          https://github.com/ly1878/utags/tree/custom-jimmy
 // @supportURL           https://github.com/utags/utags/issues
-// @version              0.34.2.1
+// @version              0.34.2.2
 // @updateURL            https://raw.githubusercontent.com/ly1878/utags/custom-jimmy/packages/extension/build/userscript-prod/utags.user.js
 // @downloadURL          https://raw.githubusercontent.com/ly1878/utags/custom-jimmy/packages/extension/build/userscript-prod/utags.user.js
 // @description          Enhance your browsing experience by adding custom tags and notes to users, posts, and videos across the web. Perfect for organizing content, identifying users, and filtering out unwanted posts. Also functions as a modern bookmark management tool. Supports 100+ popular websites including X (Twitter), Reddit, Facebook, Threads, Instagram, YouTube, TikTok, GitHub, Hacker News, Greasy Fork, pixiv, Twitch, and many more.
@@ -1162,6 +1162,19 @@
       settingsTable[key] && settingsTable[key].defaultValue === value
         ? void 0
         : value
+    await setValue2(storageKey, settings2)
+  }
+  async function saveSettingsValues(values) {
+    const settings2 = await getSettings()
+    for (const key in values) {
+      if (Object.hasOwn(values, key)) {
+        const value = values[key]
+        settings2[key] =
+          settingsTable[key] && settingsTable[key].defaultValue === value
+            ? void 0
+            : value
+      }
+    }
     await setValue2(storageKey, settings2)
   }
   function getSettingsValue(key) {
@@ -2638,11 +2651,15 @@
     "settings.enableQuickStar": "Enable quick star adding",
     "settings.enableVimiumHint":
       "Show tag icons automatically when Vimium / Vimium C hints are active",
+    "settings.customSectionTitle": "Custom: Notes & Hotkeys",
+    "settings.hotkeyRecordTip":
+      "Click an input and press any shortcut to record (e.g. Option+`). Xiaohongshu and X can share the same key. Press Backspace to clear.",
+    "settings.customSaved": "Saved",
     "settings.noteDefaultTag": "Auto-added tag when saving a note without tags",
     "settings.hotkeyXiaohongshuProfile":
-      "Shortcut to tag Xiaohongshu user profile or post author (e.g. Option+1)",
+      "Shortcut to tag Xiaohongshu user profile or post author (e.g. Option+`)",
     "settings.hotkeyXProfile":
-      "Shortcut to tag X (Twitter) user profile or post author (e.g. Option+2)",
+      "Shortcut to tag X (Twitter) user profile or post author (e.g. Option+`)",
     "settings.hotkeyNoteDrawer":
       "Shortcut to toggle bottom notes drawer (e.g. Option+0)",
     "prompt.noteLabel": "Note",
@@ -3341,12 +3358,17 @@
       "\u542F\u7528\u5FEB\u901F\u6DFB\u52A0\u661F\u6807",
     "settings.enableVimiumHint":
       "\u4F7F\u7528 Vimium / Vimium C \u5FEB\u6377\u952E\u63D0\u793A\u65F6\u81EA\u52A8\u663E\u793A\u6807\u7B7E\u56FE\u6807",
+    "settings.customSectionTitle":
+      "\u4E2A\u4EBA\u5B9A\u5236\uFF1A\u5907\u6CE8\u4E0E\u5FEB\u6377\u952E",
+    "settings.hotkeyRecordTip":
+      "\u70B9\u51FB\u8F93\u5165\u6846\u540E\u76F4\u63A5\u6309\u4E0B\u7EC4\u5408\u952E\u5373\u53EF\u81EA\u52A8\u5F55\u5236\uFF08\u4F8B\u5982 Option+`\uFF09\uFF1B\u5C0F\u7EA2\u4E66\u4E0E X \u53EF\u5171\u7528\u540C\u4E00\u4E2A\u5FEB\u6377\u952E\uFF1B\u6309 Backspace \u53EF\u6E05\u7A7A",
+    "settings.customSaved": "\u5DF2\u4FDD\u5B58\u5E76\u5373\u65F6\u751F\u6548",
     "settings.noteDefaultTag":
       "\u4EC5\u586B\u5199\u5907\u6CE8\u672A\u586B\u6807\u7B7E\u65F6\u81EA\u52A8\u8865\u5145\u7684\u9ED8\u8BA4\u6807\u7B7E",
     "settings.hotkeyXiaohongshuProfile":
-      "\u5C0F\u7EA2\u4E66\u7528\u6237\u4E3B\u9875/\u5E16\u5B50\u4F5C\u8005\u5FEB\u6377\u6253\u6807\u7B7E\uFF08\u4F8B\u5982 Option+1\uFF09",
+      "\u5C0F\u7EA2\u4E66\u7528\u6237\u4E3B\u9875/\u5E16\u5B50\u4F5C\u8005\u5FEB\u6377\u6253\u6807\u7B7E\uFF08\u4F8B\u5982 Option+`\uFF09",
     "settings.hotkeyXProfile":
-      "X (Twitter) \u7528\u6237\u4E3B\u9875/\u5E16\u5B50\u4F5C\u8005\u5FEB\u6377\u6253\u6807\u7B7E\uFF08\u4F8B\u5982 Option+2\uFF09",
+      "X (Twitter) \u7528\u6237\u4E3B\u9875/\u5E16\u5B50\u4F5C\u8005\u5FEB\u6377\u6253\u6807\u7B7E\uFF08\u4F8B\u5982 Option+`\uFF09",
     "settings.hotkeyNoteDrawer":
       "\u5207\u6362\u9875\u9762\u5E95\u90E8\u5907\u6CE8\u6C47\u603B\u680F\u5FEB\u6377\u952E\uFF08\u4F8B\u5982 Option+0\uFF09",
     "prompt.noteLabel": "\u5907\u6CE8",
@@ -5447,6 +5469,35 @@
         ctrl = true
       } else if (lower === "shift" || lower === "\u21E7") {
         shift = true
+      } else if (
+        lower === "`" ||
+        lower === "~" ||
+        lower === "backquote" ||
+        lower === "backtick" ||
+        lower === "tilde" ||
+        lower === "grave"
+      ) {
+        code = "Backquote"
+      } else if (lower === "-" || lower === "minus") {
+        code = "Minus"
+      } else if (lower === "=" || lower === "equal") {
+        code = "Equal"
+      } else if (lower === "[" || lower === "bracketleft") {
+        code = "BracketLeft"
+      } else if (lower === "]" || lower === "bracketright") {
+        code = "BracketRight"
+      } else if (lower === "\\" || lower === "backslash") {
+        code = "Backslash"
+      } else if (lower === ";" || lower === "semicolon") {
+        code = "Semicolon"
+      } else if (lower === "'" || lower === "quote") {
+        code = "Quote"
+      } else if (lower === "," || lower === "comma") {
+        code = "Comma"
+      } else if (lower === "." || lower === "period") {
+        code = "Period"
+      } else if (lower === "/" || lower === "slash") {
+        code = "Slash"
       } else if (/^[0-9]$/.test(lower)) {
         code = "Digit".concat(lower)
       } else if (/^digit[0-9]$/.test(lower)) {
@@ -5468,6 +5519,48 @@
       return void 0
     }
     return { alt, meta, ctrl, shift, code }
+  }
+  var CODE_TO_DISPLAY = {
+    Backquote: "`",
+    Minus: "-",
+    Equal: "=",
+    BracketLeft: "[",
+    BracketRight: "]",
+    Backslash: "\\",
+    Semicolon: ";",
+    Quote: "'",
+    Comma: ",",
+    Period: ".",
+    Slash: "/",
+  }
+  function formatHotkeyFromEvent(event) {
+    if (
+      event.code.startsWith("Alt") ||
+      event.code.startsWith("Meta") ||
+      event.code.startsWith("Control") ||
+      event.code.startsWith("Shift")
+    ) {
+      return void 0
+    }
+    if (!event.altKey && !event.metaKey && !event.ctrlKey) {
+      return void 0
+    }
+    const mods = []
+    if (event.ctrlKey) mods.push("Ctrl")
+    if (event.altKey) mods.push("Option")
+    if (event.shiftKey) mods.push("Shift")
+    if (event.metaKey) mods.push("Cmd")
+    let keyPart = CODE_TO_DISPLAY[event.code]
+    if (!keyPart) {
+      if (event.code.startsWith("Digit")) {
+        keyPart = event.code.slice(5)
+      } else if (event.code.startsWith("Key")) {
+        keyPart = event.code.slice(3)
+      } else {
+        keyPart = event.code
+      }
+    }
+    return [...mods, keyPart].join("+")
   }
   function matchesHotkeyEvent(event, parsed) {
     if (!parsed) {
@@ -5720,8 +5813,7 @@
         profileTarget.site === "xiaohongshu"
           ? "hotkeyXiaohongshuProfile"
           : "hotkeyXProfile"
-      const fallbackHotkey =
-        profileTarget.site === "xiaohongshu" ? "Option+1" : "Option+2"
+      const fallbackHotkey = "Option+`"
       const profileHotkey = parseHotkeyString(
         getSettingsValue(settingKey) || fallbackHotkey
       )
@@ -5749,6 +5841,199 @@
       })
     }
     eventManager2.addEventListener(document, "keydown", handler, true)
+  }
+  var SECTION_CLASS = "utags_custom_settings_group"
+  function renderCustomSettingsSection(settingsMainView) {
+    const existing = settingsMainView.querySelector(".".concat(SECTION_CLASS))
+    if (existing) {
+      syncCustomSettingsInputs(existing)
+      return
+    }
+    const group = document.createElement("div")
+    group.className = "option_groups ".concat(SECTION_CLASS)
+    const style = document.createElement("style")
+    style.textContent = "\n    ."
+      .concat(
+        SECTION_CLASS,
+        " {\n      padding: 8px 12px !important;\n      display: flex !important;\n      flex-direction: column !important;\n      gap: 10px !important;\n    }\n    ."
+      )
+      .concat(
+        SECTION_CLASS,
+        " .utags_cs_heading {\n      font-size: 12px;\n      font-weight: 600;\n      color: #6b7280;\n      margin: 0 0 2px 0;\n    }\n    ."
+      )
+      .concat(
+        SECTION_CLASS,
+        " .utags_cs_row {\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      gap: 10px;\n      font-size: 13px;\n    }\n    ."
+      )
+      .concat(
+        SECTION_CLASS,
+        " .utags_cs_label {\n      flex: 1;\n      line-height: 1.35;\n    }\n    ."
+      )
+      .concat(
+        SECTION_CLASS,
+        " .utags_cs_ctrl {\n      display: flex;\n      align-items: center;\n      gap: 6px;\n      flex-shrink: 0;\n    }\n    ."
+      )
+      .concat(
+        SECTION_CLASS,
+        " .utags_cs_input {\n      width: 126px;\n      padding: 4px 8px;\n      font-size: 12px;\n      border-radius: 5px;\n      border: 1px solid #cbd5e1;\n      background: #ffffff;\n      color: #111827;\n      text-align: center;\n      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;\n      outline: none;\n    }\n    ."
+      )
+      .concat(
+        SECTION_CLASS,
+        " .utags_cs_input:focus {\n      border-color: #2563eb;\n      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);\n    }\n    ."
+      )
+      .concat(
+        SECTION_CLASS,
+        " .utags_cs_hint {\n      font-size: 11px;\n      color: #6b7280;\n      line-height: 1.4;\n      margin-top: -2px;\n    }\n    ."
+      )
+      .concat(
+        SECTION_CLASS,
+        " .utags_cs_saved {\n      font-size: 11px;\n      color: #16a34a;\n      min-height: 14px;\n    }\n  "
+      )
+    group.append(style)
+    addElement2(group, "div", {
+      class: "utags_cs_heading",
+      textContent: i2("settings.customSectionTitle"),
+    })
+    const statusText = addElement2(group, "div", {
+      class: "utags_cs_saved",
+      textContent: "",
+    })
+    let statusTimer
+    const flashSaved = (msg) => {
+      statusText.textContent = msg
+      if (statusTimer !== void 0) {
+        clearTimeout(statusTimer)
+      }
+      statusTimer = globalThis.setTimeout(() => {
+        statusText.textContent = ""
+      }, 1800)
+    }
+    const noteRow = addElement2(group, "div", { class: "utags_cs_row" })
+    addElement2(noteRow, "span", {
+      class: "utags_cs_label",
+      textContent: i2("settings.noteDefaultTag"),
+    })
+    const noteCtrl = addElement2(noteRow, "div", { class: "utags_cs_ctrl" })
+    const noteInput = addElement2(noteCtrl, "input", {
+      type: "text",
+      class: "utags_cs_input",
+      "data-custom-key": "noteDefaultTag",
+      placeholder: DEFAULT_NOTE_TAG,
+    })
+    noteInput.value = getSettingsValue("noteDefaultTag") || DEFAULT_NOTE_TAG
+    noteInput.addEventListener("change", async () => {
+      const val = noteInput.value.trim() || DEFAULT_NOTE_TAG
+      noteInput.value = val
+      await saveSettingsValues({ noteDefaultTag: val })
+      flashSaved(i2("settings.customSaved"))
+    })
+    const hotkeyFields = [
+      {
+        key: "hotkeyXiaohongshuProfile",
+        label: i2("settings.hotkeyXiaohongshuProfile"),
+        defaultValue: "Option+`",
+      },
+      {
+        key: "hotkeyXProfile",
+        label: i2("settings.hotkeyXProfile"),
+        defaultValue: "Option+`",
+      },
+      {
+        key: "hotkeyNoteDrawer",
+        label: i2("settings.hotkeyNoteDrawer"),
+        defaultValue: "Option+0",
+      },
+    ]
+    for (const spec of hotkeyFields) {
+      const row = addElement2(group, "div", { class: "utags_cs_row" })
+      addElement2(row, "span", {
+        class: "utags_cs_label",
+        textContent: spec.label,
+      })
+      const ctrl = addElement2(row, "div", { class: "utags_cs_ctrl" })
+      const input = addElement2(ctrl, "input", {
+        type: "text",
+        class: "utags_cs_input",
+        "data-custom-key": spec.key,
+        placeholder: spec.defaultValue,
+        title: i2("settings.hotkeyRecordTip"),
+      })
+      input.value = getSettingsValue(spec.key) || spec.defaultValue
+      input.addEventListener("keydown", async (event) => {
+        if (event.key === "Tab") {
+          return
+        }
+        if (event.key === "Escape") {
+          event.stopPropagation()
+          input.blur()
+          return
+        }
+        if (
+          (event.key === "Backspace" || event.key === "Delete") &&
+          !event.altKey &&
+          !event.metaKey &&
+          !event.ctrlKey
+        ) {
+          event.preventDefault()
+          event.stopPropagation()
+          input.value = ""
+          await saveSettingsValues({ [spec.key]: "" })
+          flashSaved(i2("settings.customSaved"))
+          return
+        }
+        const recorded = formatHotkeyFromEvent(event)
+        if (!recorded) {
+          return
+        }
+        event.preventDefault()
+        event.stopPropagation()
+        input.value = recorded
+        await saveSettingsValues({ [spec.key]: recorded })
+        flashSaved("".concat(i2("settings.customSaved"), ": ").concat(recorded))
+      })
+      input.addEventListener("change", async () => {
+        const val = input.value.trim()
+        await saveSettingsValues({ [spec.key]: val })
+        flashSaved(i2("settings.customSaved"))
+      })
+    }
+    addElement2(group, "div", {
+      class: "utags_cs_hint",
+      textContent: i2("settings.hotkeyRecordTip"),
+    })
+    group.append(statusText)
+    const externalLinkEl = settingsMainView.querySelector(".bes_external_link")
+    const externalLinkGroup =
+      externalLinkEl == null ? void 0 : externalLinkEl.closest(".option_groups")
+    if (
+      externalLinkGroup &&
+      externalLinkGroup.parentElement === settingsMainView
+    ) {
+      externalLinkGroup.before(group)
+    } else {
+      const footer = settingsMainView.querySelector("footer")
+      if (footer) {
+        footer.before(group)
+      } else {
+        settingsMainView.append(group)
+      }
+    }
+  }
+  function syncCustomSettingsInputs(container) {
+    const inputs = container.querySelectorAll("input[data-custom-key]")
+    for (const input of inputs) {
+      if (document.activeElement === input) {
+        continue
+      }
+      const key = input.dataset.customKey
+      if (!key) {
+        continue
+      }
+      const val = getSettingsValue(key)
+      if (typeof val === "string") {
+        input.value = val
+      }
+    }
   }
   var mergeData = async () => ({ numberOfLinks: 0, numberOfTags: 0 })
   async function outputData() {
@@ -13786,28 +14071,28 @@
           title: i2("settings.noteDefaultTag"),
           defaultValue: DEFAULT_NOTE_TAG,
           placeholder: DEFAULT_NOTE_TAG,
-          type: "input",
-          group: ++groupNumber,
+          type: "custom_hidden",
+          group: groupNumber,
         },
         hotkeyXiaohongshuProfile: {
           title: i2("settings.hotkeyXiaohongshuProfile"),
-          defaultValue: "Option+1",
-          placeholder: "Option+1",
-          type: "input",
-          group: ++groupNumber,
+          defaultValue: "Option+`",
+          placeholder: "Option+`",
+          type: "custom_hidden",
+          group: groupNumber,
         },
         hotkeyXProfile: {
           title: i2("settings.hotkeyXProfile"),
-          defaultValue: "Option+2",
-          placeholder: "Option+2",
-          type: "input",
+          defaultValue: "Option+`",
+          placeholder: "Option+`",
+          type: "custom_hidden",
           group: groupNumber,
         },
         hotkeyNoteDrawer: {
           title: i2("settings.hotkeyNoteDrawer"),
           defaultValue: "Option+0",
           placeholder: "Option+0",
-          type: "input",
+          type: "custom_hidden",
           group: groupNumber,
         },
         openTagsPage: {
@@ -14691,6 +14976,7 @@
               ? "block"
               : "none"
           }
+          renderCustomSettingsSection(settingsMainView)
         },
       }
     })

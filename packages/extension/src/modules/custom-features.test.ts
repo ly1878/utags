@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  formatHotkeyFromEvent,
   matchesHotkeyEvent,
   parseHotkeyString,
   resolveProfileTargetFromUrl,
@@ -30,8 +31,36 @@ describe('custom-hotkeys', () => {
       shift: false,
       code: 'Digit9',
     })
+    expect(parseHotkeyString('Option+`')).toEqual({
+      alt: true,
+      meta: false,
+      ctrl: false,
+      shift: false,
+      code: 'Backquote',
+    })
+    expect(parseHotkeyString('Option+~')).toEqual({
+      alt: true,
+      meta: false,
+      ctrl: false,
+      shift: false,
+      code: 'Backquote',
+    })
     // 无修饰键的单字符应拒绝，避免打字误触
     expect(parseHotkeyString('1')).toBeUndefined()
+  })
+
+  it('matches macOS Option+` (Backquote) even when event.key is Dead', () => {
+    const parsed = parseHotkeyString('Option+`')
+    const ev = {
+      altKey: true,
+      metaKey: false,
+      ctrlKey: false,
+      shiftKey: false,
+      key: 'Dead',
+      code: 'Backquote',
+    } as KeyboardEvent
+    expect(matchesHotkeyEvent(ev, parsed)).toBe(true)
+    expect(formatHotkeyFromEvent(ev)).toBe('Option+`')
   })
 
   it('matches macOS Option+1 even when event.key is special character ¡', () => {

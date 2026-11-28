@@ -45,14 +45,14 @@
   - 首次打标签或写备注时，自动记录当前浏览页的 `meta.sourceUrl` 与 `meta.sourceTitle`。
   - 后续在其他页面修改标签/备注时默认保留最初来源；弹窗底部、悬浮卡片与底部汇总栏均展示可点击的来源链接，弹窗内提供「更新为当前页」按钮供手动更新。
 
-### 6. 小红书 & X 用户主页 / 帖子详情页作者自定义快捷键（支持 macOS `Option+数字`）
-- **改动文件**：`packages/extension/src/modules/custom-hotkeys.ts`、`src/content.ts`
+### 6. 小红书 & X 用户主页 / 帖子详情页作者自定义快捷键（支持 macOS `Option+` 等物理键位与面板一键录制）
+- **改动文件**：`packages/extension/src/modules/custom-hotkeys.ts`、`src/modules/custom-settings-ui.ts`、`src/content.ts`
 - **功能说明**：
-  - 在设置面板中可自定义：`hotkeyXiaohongshuProfile`（默认 `Option+1`）、`hotkeyXProfile`（默认 `Option+2`）、`hotkeyNoteDrawer`（默认 `Option+0`）。
+  - 在 UTags 设置面板新增「个人定制：备注与快捷键」可视化配置区，支持点进输入框直接按下组合键自动录制并即时保存：`hotkeyXiaohongshuProfile`（默认 `Option+``）、`hotkeyXProfile`（默认 `Option+``，两站可共用同一个键）、`hotkeyNoteDrawer`（默认 `Option+0`），以及仅写备注自动补标文字 `noteDefaultTag`。
   - **同时兼容用户主页与帖子详情页**：
-    - 在小红书用户主页或帖子详情页/帖子弹窗中按 `Option+1`，直接定位发帖作者主页 key 弹出打标签与备注窗；在帖子页触发时，来源字段 `sourceUrl` / `sourceTitle` 自动记录当前帖子地址与标题，无需先进入作者主页。
-    - 在 X 用户主页或推文详情页（`/<handle>/status/<id>`）按 `Option+2`，直接定位发帖主人主页 key 弹出打标签与备注窗，并在推文页自动记录该条推文为来源地址。
-  - 使用物理键位 `event.code`（`Digit0`~`Digit9`）识别组合键，避免 macOS 按 `Option+数字` 生成特殊字符（如 `¡™£`）导致失效，同时在输入框内打字时自动忽略不误触。
+    - 在小红书用户主页或帖子详情页/帖子弹窗中按 `Option+``（数字 1 左边键），直接定位发帖作者主页 key 弹出打标签与备注窗；在帖子页触发时，来源字段 `sourceUrl` / `sourceTitle` 自动记录当前帖子地址与标题，无需先进入作者主页。
+    - 在 X 用户主页或推文详情页（`/<handle>/status/<id>`）按同一个 `Option+``，直接定位发帖主人主页 key 弹出打标签与备注窗，并在推文页自动记录该条推文为来源地址。
+  - 使用物理键位 `event.code`（`Backquote`、`Digit0`~`Digit9` 等）识别组合键，避免 macOS 按 `Option` 产生 Dead 键或特殊字符导致失效，同时在输入框内打字时自动忽略不误触。
   - 触发时优先复用页面已挂载的 🏷️ 按钮；若按钮尚未渲染或滚出视野，则直接从当前 URL 与页面作者区域兜底解析规范用户主页 key 唤起弹窗。
 
 ---

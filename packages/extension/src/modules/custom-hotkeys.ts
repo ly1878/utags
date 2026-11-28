@@ -79,6 +79,35 @@ export function parseHotkeyString(raw: string | undefined): ParsedHotkey | undef
       ctrl = true
     } else if (lower === 'shift' || lower === '⇧') {
       shift = true
+    } else if (
+      lower === '`' ||
+      lower === '~' ||
+      lower === 'backquote' ||
+      lower === 'backtick' ||
+      lower === 'tilde' ||
+      lower === 'grave'
+    ) {
+      code = 'Backquote'
+    } else if (lower === '-' || lower === 'minus') {
+      code = 'Minus'
+    } else if (lower === '=' || lower === 'equal') {
+      code = 'Equal'
+    } else if (lower === '[' || lower === 'bracketleft') {
+      code = 'BracketLeft'
+    } else if (lower === ']' || lower === 'bracketright') {
+      code = 'BracketRight'
+    } else if (lower === '\\' || lower === 'backslash') {
+      code = 'Backslash'
+    } else if (lower === ';' || lower === 'semicolon') {
+      code = 'Semicolon'
+    } else if (lower === "'" || lower === 'quote') {
+      code = 'Quote'
+    } else if (lower === ',' || lower === 'comma') {
+      code = 'Comma'
+    } else if (lower === '.' || lower === 'period') {
+      code = 'Period'
+    } else if (lower === '/' || lower === 'slash') {
+      code = 'Slash'
     } else if (/^[0-9]$/.test(lower)) {
       code = `Digit${lower}`
     } else if (/^digit[0-9]$/.test(lower)) {
@@ -104,6 +133,58 @@ export function parseHotkeyString(raw: string | undefined): ParsedHotkey | undef
   }
 
   return { alt, meta, ctrl, shift, code }
+}
+
+const CODE_TO_DISPLAY: Record<string, string> = {
+  Backquote: '`',
+  Minus: '-',
+  Equal: '=',
+  BracketLeft: '[',
+  BracketRight: ']',
+  Backslash: '\\',
+  Semicolon: ';',
+  Quote: "'",
+  Comma: ',',
+  Period: '.',
+  Slash: '/',
+}
+
+/**
+ * 将按下的 KeyboardEvent 格式化为可读快捷键字符串（如 "Option+`"、"Option+0"）
+ */
+export function formatHotkeyFromEvent(event: KeyboardEvent): string | undefined {
+  // 单独按下修饰键时不生成快捷键
+  if (
+    event.code.startsWith('Alt') ||
+    event.code.startsWith('Meta') ||
+    event.code.startsWith('Control') ||
+    event.code.startsWith('Shift')
+  ) {
+    return undefined
+  }
+
+  if (!event.altKey && !event.metaKey && !event.ctrlKey) {
+    return undefined
+  }
+
+  const mods: string[] = []
+  if (event.ctrlKey) mods.push('Ctrl')
+  if (event.altKey) mods.push('Option')
+  if (event.shiftKey) mods.push('Shift')
+  if (event.metaKey) mods.push('Cmd')
+
+  let keyPart = CODE_TO_DISPLAY[event.code]
+  if (!keyPart) {
+    if (event.code.startsWith('Digit')) {
+      keyPart = event.code.slice(5)
+    } else if (event.code.startsWith('Key')) {
+      keyPart = event.code.slice(3)
+    } else {
+      keyPart = event.code
+    }
+  }
+
+  return [...mods, keyPart].join('+')
 }
 
 export function matchesHotkeyEvent(
@@ -398,8 +479,7 @@ export function registerCustomHotkeys(
       profileTarget.site === 'xiaohongshu'
         ? 'hotkeyXiaohongshuProfile'
         : 'hotkeyXProfile'
-    const fallbackHotkey =
-      profileTarget.site === 'xiaohongshu' ? 'Option+1' : 'Option+2'
+    const fallbackHotkey = 'Option+`'
     const profileHotkey = parseHotkeyString(
       getSettingsValue<string>(settingKey) || fallbackHotkey
     )
