@@ -90,6 +90,8 @@ body {
   'prompt.pinnedTags': 'Pinned',
   'prompt.mostUsedTags': 'Recently commonly used',
   'prompt.recentAddedTags': 'Newly added',
+  'prompt.myFrequentTags': 'My Frequent',
+  'prompt.recentUsedTags': 'Recent',
   'prompt.emojiTags': 'Emoji',
   'prompt.copy': 'Copy',
   'prompt.cancel': 'Cancel',

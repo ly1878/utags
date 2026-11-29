@@ -498,22 +498,24 @@
   .utags_list_wrapper {
     display: flex;
     justify-content: space-between;
-    max-height: 200px;
+    gap: 6px;
+    max-height: 240px;
     overflow-y: auto;
+    overflow-x: auto;
   }
 
   ul.utags_select_list {
     flex-grow: 1;
     list-style-type: none;
     margin: 0;
-    padding: 10px 0 10px 0;
+    padding: 8px 0 8px 0;
 
     &:empty {
       display: none !important;
     }
 
     &:not(:first-child) {
-      margin-left: 4px;
+      margin-left: 2px;
     }
 
     &::before {
@@ -525,21 +527,23 @@
       font-size: 12px;
       font-weight: 600;
       text-align: left;
-      padding: 0 8px 0 8px;
+      padding: 2px 8px 4px 8px;
       cursor: default;
       background-color: #f8fafe;
+      color: #374151;
     }
 
     li {
       box-sizing: border-box;
       cursor: pointer;
       font-size: 12px;
-      height: 18px;
+      height: 22px;
       display: flex;
       align-items: center;
+      gap: 4px;
       padding: 0 8px 0 8px;
       margin: 0;
-      max-width: 150px;
+      max-width: 195px;
       overflow: hidden;
       text-overflow: ellipsis;
 
@@ -556,9 +560,27 @@
         font-size: 12px;
         line-height: 1;
       }
+
+      .utags_tag_effect_hint {
+        flex-shrink: 0;
+        font-size: 10px !important;
+        color: #9ca3af !important;
+        line-height: 1 !important;
+      }
+
+      .utags_tag_count_hint {
+        flex-shrink: 0;
+        font-size: 10px !important;
+        color: #9ca3af !important;
+        line-height: 1 !important;
+      }
     }
 
-    &.utags_emoji_list li span {
+    &.utags_emoji_list li {
+      max-width: 110px;
+    }
+
+    &.utags_emoji_list li span.utags_emoji_tag {
       font-family: var(--utags-emoji-tag-font-family) !important;
       line-height: unset !important;
     }

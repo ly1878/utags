@@ -16,17 +16,20 @@ import createTag from '../components/tag'
 import { i } from '../messages'
 import {
   getEmojiTags,
-  getMostUsedTags,
   getPinnedTags,
-  getRecentAddedTags,
 } from '../storage/tags'
 import { copyText, sortTags } from '../utils'
+import {
+  getTagEffectHint,
+  loadPromptTagStats,
+} from './custom-tag-stats'
 import { createTimeout } from './timer-manager'
 
 let pinnedTags: string[]
 let mostUsedTags: string[]
 let recentAddedTags: string[]
 let emojiTags: string[]
+let tagCounts = new Map<string, number>()
 let displayedTags = new Set()
 let currentTags = new Set<string>()
 let disableTagStyleInPrompt = false
@@ -40,6 +43,7 @@ export function clearTagManagerCache(): void {
   mostUsedTags = []
   recentAddedTags = []
   emojiTags = []
+  tagCounts = new Map()
   displayedTags = new Set()
   currentTags = new Set()
 }
@@ -74,12 +78,42 @@ function updateLists(container?: HTMLElement) {
     updateCurrentTagList(ul1)
   }
 
+  // 列顺序：我的常用（按真实书签频次，带次数） | 最近使用 | 置顶 | 符号
+  const ul2 = $(
+    '.utags_modal_content ul.utags_select_list.utags_most_used',
+    container
+  )
+  if (ul2) {
+    updateCandidateTagList(ul2, mostUsedTags, {
+      limitSize: 50,
+      showCount: true,
+      dedupe: true,
+    })
+  }
+
+  // 「最近使用」独立展示按时间倒序的最近标签（不因已被常用列展示而空掉），但排除当前已选中的标签
+  const ul3 = $(
+    '.utags_modal_content ul.utags_select_list.utags_recent_added',
+    container
+  )
+  if (ul3) {
+    updateCandidateTagList(ul3, recentAddedTags, {
+      limitSize: 15,
+      showCount: false,
+      dedupe: false,
+    })
+  }
+
   const ul = $(
     '.utags_modal_content ul.utags_select_list.utags_pined_list',
     container
   )
   if (ul) {
-    updateCandidateTagList(ul, pinnedTags)
+    updateCandidateTagList(ul, pinnedTags, {
+      limitSize: 50,
+      showCount: false,
+      dedupe: false,
+    })
   }
 
   const ul4 = $(
@@ -87,52 +121,95 @@ function updateLists(container?: HTMLElement) {
     container
   )
   if (ul4) {
-    updateCandidateTagList(ul4, emojiTags, 1000, true)
+    updateCandidateTagList(ul4, emojiTags, {
+      limitSize: 1000,
+      isEmoji: true,
+      showCount: false,
+      dedupe: true,
+    })
+  }
+}
+
+type CandidateListOptions = {
+  limitSize?: number
+  isEmoji?: boolean
+  showCount?: boolean
+  dedupe?: boolean
+}
+
+function getTagValueFromListItem(element: HTMLElement | null): string | null {
+  if (!element) {
+    return null
   }
 
-  const ul2 = $(
-    '.utags_modal_content ul.utags_select_list.utags_most_used',
-    container
-  )
-  if (ul2) {
-    updateCandidateTagList(ul2, mostUsedTags)
+  const li = element.closest('li') as HTMLElement | null
+  if (li?.dataset.utags_tag) {
+    return li.dataset.utags_tag
   }
 
-  const ul3 = $(
-    '.utags_modal_content ul.utags_select_list.utags_recent_added',
-    container
-  )
-  if (ul3) {
-    updateCandidateTagList(ul3, recentAddedTags)
+  const tagSpan = li?.querySelector<HTMLElement>('.utags_text_tag[data-utags_tag]')
+  if (tagSpan?.dataset.utags_tag) {
+    return tagSpan.dataset.utags_tag
   }
+
+  return element.textContent
 }
 
 function updateCandidateTagList(
   ul: HTMLElement,
   candidateTags: string[],
-  limitSize?: number,
-  isEmoji?: boolean
+  options: CandidateListOptions = {}
 ) {
   ul.textContent = ''
 
+  const { limitSize = 50, isEmoji = false, showCount = false, dedupe = true } = options
+  const seenInThisList = new Set<string>()
   let index = 0
   for (const text of candidateTags) {
-    if (displayedTags.has(text)) {
+    if (!text || currentTags.has(text) || seenInThisList.has(text)) {
       continue
     }
 
-    displayedTags.add(text)
+    if (dedupe && displayedTags.has(text)) {
+      continue
+    }
+
+    seenInThisList.add(text)
+    if (dedupe) {
+      displayedTags.add(text)
+    }
 
     const li = addElement(ul, 'li', {
-      // class: index === 0 ? "utags_active" : "",
+      'data-utags_tag': text,
     })
     addElement(li, 'span', {
       class: 'utags_text_tag' + (isEmoji ? ' utags_emoji_tag' : ''),
       textContent: text,
       'data-utags_tag': text,
     })
+
+    // 显示官方内置特殊标签的附加效果灰色提示（如：隐藏、变极淡、变半淡、红底高亮、强显）
+    const effectHint = getTagEffectHint(text)
+    if (effectHint) {
+      addElement(li, 'span', {
+        class: 'utags_tag_effect_hint',
+        textContent: effectHint,
+      })
+    }
+
+    // 在「我的常用」列显示真实使用次数（轻灰色小数字，点击只取纯标签名）
+    if (showCount) {
+      const count = tagCounts.get(text)
+      if (count && count > 0) {
+        addElement(li, 'span', {
+          class: 'utags_tag_count_hint',
+          textContent: `(${count})`,
+        })
+      }
+    }
+
     index++
-    if (index >= (limitSize || 50)) {
+    if (index >= limitSize) {
       break
     }
   }
@@ -389,25 +466,26 @@ function createPromptView(
     tabIndex: '-1',
   })
 
-  addElement(listWrapper, 'ul', {
-    class:
-      'utags_select_list utags_pined_list' +
-      (disableTagStyleInPrompt ? ' utags_disable_tag_style' : ''),
-    'data-utags_list_name': i('prompt.pinnedTags'),
-  })
-
+  // 列顺序：我的常用 | 最近使用 | 置顶 | 符号
   addElement(listWrapper, 'ul', {
     class:
       'utags_select_list utags_most_used' +
       (disableTagStyleInPrompt ? ' utags_disable_tag_style' : ''),
-    'data-utags_list_name': i('prompt.mostUsedTags'),
+    'data-utags_list_name': i('prompt.myFrequentTags'),
   })
 
   addElement(listWrapper, 'ul', {
     class:
       'utags_select_list utags_recent_added' +
       (disableTagStyleInPrompt ? ' utags_disable_tag_style' : ''),
-    'data-utags_list_name': i('prompt.recentAddedTags'),
+    'data-utags_list_name': i('prompt.recentUsedTags'),
+  })
+
+  addElement(listWrapper, 'ul', {
+    class:
+      'utags_select_list utags_pined_list' +
+      (disableTagStyleInPrompt ? ' utags_disable_tag_style' : ''),
+    'data-utags_list_name': i('prompt.pinnedTags'),
   })
 
   addElement(listWrapper, 'ul', {
@@ -537,7 +615,7 @@ function createPromptView(
         if (event.metaKey || event.ctrlKey) {
           okHandler()
         } else if (current) {
-          onSelect(current.textContent, input)
+          onSelect(getTagValueFromListItem(current), input)
         } else if (input.value.trim()) {
           onSelect(input.value.trim(), input)
         } else {
@@ -748,8 +826,11 @@ function createPromptView(
       }
 
       focusToInput()
-      if (target.closest('.utags_modal_content ul.utags_select_list li')) {
-        onSelect(target.textContent, input)
+      const clickedLi = target.closest(
+        '.utags_modal_content ul.utags_select_list li'
+      ) as HTMLElement | null
+      if (clickedLi) {
+        onSelect(getTagValueFromListItem(clickedLi), input)
       }
 
       if (target.closest('.utags_modal_content ul.utags_current_tags li a')) {
@@ -803,10 +884,16 @@ export async function advancedPrompt(
   value: string | undefined,
   options?: AdvancedPromptOptions
 ): Promise<AdvancedPromptResult | null> {
-  pinnedTags = await getPinnedTags()
-  mostUsedTags = await getMostUsedTags()
-  recentAddedTags = await getRecentAddedTags()
-  emojiTags = await getEmojiTags()
+  const [pinned, emoji, stats] = await Promise.all([
+    getPinnedTags(),
+    getEmojiTags(),
+    loadPromptTagStats(),
+  ])
+  pinnedTags = pinned
+  emojiTags = emoji
+  mostUsedTags = stats.frequentTags.map((item) => item.tag)
+  recentAddedTags = stats.recentTags
+  tagCounts = stats.tagCounts
   currentTags = new Set(splitTags(value))
   disableTagStyleInPrompt = !getSettingsValue<boolean>('enableTagStyleInPrompt')
 

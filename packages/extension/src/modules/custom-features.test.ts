@@ -7,6 +7,7 @@ import {
   resolveProfileTargetFromUrl,
 } from './custom-hotkeys'
 import { buildSavedBookmarkPayload, DEFAULT_NOTE_TAG } from './custom-prompt-flow'
+import { computeBookmarkTagStats, getTagEffectHint } from './custom-tag-stats'
 
 describe('custom-hotkeys', () => {
   it('parses Option+1 and Alt+2 into physical Digit codes', () => {
@@ -173,5 +174,51 @@ describe('custom-prompt-flow payload builder', () => {
 
     expect(updated.meta.sourceUrl).toBe('https://x.com/someone')
     expect(updated.meta.sourceTitle).toBe('新来源主页')
+  })
+})
+
+describe('custom-tag-stats & special tag effect hints', () => {
+  it('computes frequent tags with counts and recent tags from synced bookmarks', () => {
+    const res = computeBookmarkTagStats(
+      {
+        'https://x.com/u1': {
+          tags: ['闲鱼', '好心人'],
+          meta: { created: 100, updated: 300 },
+        },
+        'https://x.com/u2': {
+          tags: ['闲鱼', 'block'],
+          meta: { created: 100, updated: 200 },
+        },
+        'https://x.com/u3': {
+          tags: ['新标签'],
+          meta: { created: 100, updated: 500 },
+        },
+        'https://x.com/deleted': {
+          tags: ['._DELETED_', '闲鱼'],
+          meta: { created: 100, updated: 999 },
+        },
+      },
+      [],
+      ['本机刚加']
+    )
+
+    expect(res.frequentTags[0]).toEqual({ tag: '闲鱼', count: 2, lastUsed: 300 })
+    expect(res.tagCounts.get('闲鱼')).toBe(2)
+    expect(res.tagCounts.has('._DELETED_')).toBe(false)
+    expect(res.recentTags[0]).toBe('本机刚加')
+    expect(res.recentTags[1]).toBe('新标签')
+  })
+
+  it('returns accurate effect hints for built-in special tags', () => {
+    expect(getTagEffectHint('block')).toBe('隐藏')
+    expect(getTagEffectHint('屏蔽')).toBe('隐藏')
+    expect(getTagEffectHint('推广')).toBe('变极淡')
+    expect(getTagEffectHint('sb')).toBe('变极淡')
+    expect(getTagEffectHint('已阅')).toBe('变半淡')
+    expect(getTagEffectHint('收藏')).toBe('红底高亮')
+    expect(getTagEffectHint('稍后阅读')).toBe('黄底高亮')
+    expect(getTagEffectHint('★')).toBe('强显')
+    expect(getTagEffectHint('!重要提醒')).toBe('强显')
+    expect(getTagEffectHint('闲鱼')).toBe('')
   })
 })

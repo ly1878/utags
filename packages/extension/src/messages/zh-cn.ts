@@ -89,6 +89,8 @@ body {
   'prompt.pinnedTags': '置顶',
   'prompt.mostUsedTags': '最近常用',
   'prompt.recentAddedTags': '最新添加',
+  'prompt.myFrequentTags': '我的常用',
+  'prompt.recentUsedTags': '最近使用',
   'prompt.emojiTags': '符号',
   'prompt.copy': '复制',
   'prompt.cancel': '取消',
